@@ -1,6 +1,7 @@
 import base64
 import json
 import os
+import httpx
 from pathlib import Path
 from typing import Optional
 from dotenv import load_dotenv
@@ -15,6 +16,31 @@ load_dotenv()
 
 app = FastAPI()
 client = genai.Client()
+# Put this right below line 18: client = genai.Client()
+GROQ_API_KEY = os.getenv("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")
+
+
+async def ask_groq(prompt: str, system_instruction: str = "You are Atlas AI, a helpful assistant.") -> str:
+    if not GROQ_API_KEY:
+        raise RuntimeError("GROQ_API_KEY is missing in environment variables.")
+
+    async with httpx.AsyncClient(timeout=30.0) as client:
+        response = await client.post(
+            "https://api.groq.com/openai/v1/chat/completions",
+            headers={
+                "Authorization": f"Bearer {GROQ_API_KEY}",
+                "Content-Type": "application/json",
+            },
+            json={
+                "model": "openai/gpt-oss-120b",
+                "messages": [
+                    {"role": "system", "content": system_instruction},
+                    {"role": "user", "content": prompt},
+                ],
+            },
+        )
+        response.raise_for_status()
+        return response.json()["choices"][0]["message"]["content"]
 
 HTML_PATH = Path(__file__).parent / "index.html"
 
