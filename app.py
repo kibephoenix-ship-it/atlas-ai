@@ -6,7 +6,6 @@ from pathlib import Path
 from typing import Optional
 from dotenv import load_dotenv
 from fastapi import FastAPI
-# Update line 8 to include FileResponse:
 from fastapi.responses import HTMLResponse, JSONResponse, StreamingResponse, FileResponse
 from google import genai
 from google.genai import types
@@ -15,34 +14,62 @@ from pydantic import BaseModel
 load_dotenv()
 
 app = FastAPI()
-client = genai.Client()
-# Put this right below line 18: client = genai.Client()
-GROQ_API_KEY = os.getenv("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")
-
-
-async def ask_groq(prompt: str, system_instruction: str = "You are Atlas AI, a helpful assistant.") -> str:
-    if not GROQ_API_KEY:
-        raise RuntimeError("GROQ_API_KEY is missing in environment variables.")
-
-    async with httpx.AsyncClient(timeout=30.0) as client:
-        response = await client.post(
-            "https://api.groq.com/openai/v1/chat/completions",
-            headers={
-                "Authorization": f"Bearer {GROQ_API_KEY}",
-                "Content-Type": "application/json",
-            },
-            json={
-                "model": "openai/gpt-oss-120b",
-                "messages": [
-                    {"role": "system", "content": system_instruction},
-                    {"role": "user", "content": prompt},
-                ],
-            },
-        )
-        response.raise_for_status()
-        return response.json()["choices"][0]["message"]["content"]
+client: Optional[genai.Client] = None
+GROQ_API_KEY = os.getenv("GROQ_API_KEY")
 
 HTML_PATH = Path(__file__).parent / "index.html"
+
+
+def get_gemini_client() -> genai.Client:
+  global client
+  if client is None:
+    client = genai.Client()
+  return client
+
+
+def build_groq_messages(history, system_instruction: str) -> list[dict]:
+  messages = [{"role": "system", "content": system_instruction}]
+  for msg in history or []:
+    role = (
+        "assistant"
+        if getattr(msg, "role", "user") in ("assistant", "model")
+        else "user"
+    )
+    text = getattr(msg, "text", "") or ""
+    if text:
+      messages.append({"role": role, "content": text})
+  return messages
+
+
+def stream_groq_sse(history, system_instruction: str):
+  if not GROQ_API_KEY:
+    yield f"data: {json.dumps({'text': '⚠️ GROQ_API_KEY is not configured.'})}\n\n"
+    return
+
+  with httpx.Client(timeout=60.0) as http_client:
+    with http_client.stream(
+        "POST",
+        "https://api.groq.com/openai/v1/chat/completions",
+        headers={
+            "Authorization": f"Bearer {GROQ_API_KEY}",
+            "Content-Type": "application/json",
+        },
+        json={
+            "model": "openai/gpt-oss-120b",
+            "stream": True,
+            "messages": build_groq_messages(history, system_instruction),
+        },
+    ) as resp:
+      resp.raise_for_status()
+      for line in resp.iter_lines():
+        if not line or not line.startswith("data: "):
+          continue
+        payload = line[6:].strip()
+        if payload == "[DONE]":
+          break
+        delta = json.loads(payload)["choices"][0]["delta"].get("content")
+        if delta:
+          yield f"data: {json.dumps({'text': delta})}\n\n"
 
 
 @app.get("/", response_class=HTMLResponse)
@@ -84,8 +111,8 @@ def chat(req: ChatRequest):
 
       # Nano Banana Imagen 3 Generation
       if active_persona == "banana" and last_msg:
-        yield f"data: {json.dumps({'text': 'Generating image with Imagen 3...\\n\\n'})}\n\n"
-        result = client.models.generate_images(
+        yield f"data: {json.dumps({'text': 'Generating image with Imagen 3...\n\n'})}\n\n"
+        result = get_gemini_client().models.generate_images(
             model="imagen-3.0-generate-002",
             prompt=last_msg.text,
             config=types.GenerateImagesConfig(
@@ -101,13 +128,13 @@ def chat(req: ChatRequest):
           yield f"data: {json.dumps({'image': img_b64, 'text': f'Generated image for: **{last_msg.text}**'})}\n\n"
         return
 
-      # Standard Streaming Text + Search Grounding
+      # Standard Streaming Text
       persona_instructions = {
           "decision": (
               "You are Atlas Pro, an elite strategic decision-making assistant."
-              " Search the live web for factual data, weigh trade-offs"
-              " rigorously, and conclude with a decisive recommendation"
-              " formatted in clean Markdown."
+              " Use the information available in the conversation, weigh"
+              " trade-offs rigorously, and conclude with a decisive"
+              " recommendation formatted in clean Markdown."
           ),
           "code": (
               "You are Atlas Pro, a Principal Software Architect. Write clean,"
@@ -117,8 +144,9 @@ def chat(req: ChatRequest):
           ),
           "research": (
               "You are Atlas Pro, an expert Research Analyst. Perform thorough"
-              " live Google Search grounding, cite data points accurately, and"
-              " output structured tables and synthesis."
+              " analysis of the provided information, cite data points from"
+              " supplied sources accurately, and output structured tables"
+              " and synthesis."
           ),
           "writer": (
               "You are Atlas Pro, a professional technical and creative writer."
@@ -129,6 +157,11 @@ def chat(req: ChatRequest):
       system_prompt = persona_instructions.get(
           active_persona, persona_instructions["decision"]
       )
+
+      # Use Gemini for uploaded files, which the Groq text model cannot process.
+      if not any(msg.file_data and msg.mime_type for msg in req.history):
+        yield from stream_groq_sse(req.history, system_prompt)
+        return
 
       contents = []
       for msg in req.history:
@@ -141,7 +174,7 @@ def chat(req: ChatRequest):
         parts.append(types.Part.from_text(text=msg.text))
         contents.append(types.Content(role=msg.role, parts=parts))
 
-      response = client.models.generate_content_stream(
+      response = get_gemini_client().models.generate_content_stream(
           model="gemini-3.5-flash-lite",
           contents=contents,
           config=types.GenerateContentConfig(
