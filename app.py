@@ -6,7 +6,12 @@ from pathlib import Path
 from typing import Optional
 from dotenv import load_dotenv
 from fastapi import FastAPI
-from fastapi.responses import HTMLResponse, JSONResponse, StreamingResponse, FileResponse
+from fastapi.responses import (
+    FileResponse,
+    HTMLResponse,
+    JSONResponse,
+    StreamingResponse,
+)
 from google import genai
 from google.genai import types
 from pydantic import BaseModel
@@ -18,6 +23,7 @@ client: Optional[genai.Client] = None
 GROQ_API_KEY = os.getenv("GROQ_API_KEY")
 
 HTML_PATH = Path(__file__).parent / "index.html"
+ADS_TXT_PATH = Path(__file__).parent / "ads.txt"
 
 
 def get_gemini_client() -> genai.Client:
@@ -82,6 +88,11 @@ def home():
 @app.get("/config")
 def get_config():
   return JSONResponse({"google_client_id": os.getenv("GOOGLE_CLIENT_ID", "")})
+
+
+@app.get("/ads.txt", response_class=FileResponse)
+def get_ads_txt():
+  return FileResponse(ADS_TXT_PATH, media_type="text/plain")
 
 
 @app.get("/favicon.ico", response_class=FileResponse)
