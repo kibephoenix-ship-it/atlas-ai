@@ -731,14 +731,14 @@
           <div class="pop" id="modeMenu" role="menu" hidden></div>
           <div id="attachSlot"></div>
           <div class="box">
-            <textarea id="promptInput" rows="1" placeholder="Message Atlas" aria-label="Message"></textarea>
+            <textarea id="promptInput" rows="1" placeholder="Message Atlas — paste a URL to ask about it" aria-label="Message"></textarea>
             <input type="file" id="fileInput" hidden accept="image/*,.pdf,.txt,.py,.js,.ts,.html,.css,.json,.md,.csv" />
             <div class="tools">
               <div class="tools-l">
                 <button type="button" class="tool" id="attachBtn" title="Attach a file"><span class="ic" data-i="paperclip"></span><span class="lbl">Attach</span></button>
                 <button type="button" class="tool" id="micBtn" title="Dictate"><span class="ic" data-i="mic"></span><span class="lbl">Dictate</span></button>
                 <button type="button" class="tool mode-btn" id="modeBtn" aria-haspopup="menu" aria-expanded="false">
-                  <span class="ic" id="modeIcon"></span><span id="modeBtnLabel">General</span><span class="tag" id="modeTag">Web search</span><span class="ic" data-i="chevronDown"></span>
+                  <span class="ic" id="modeIcon"></span><span id="modeBtnLabel">General</span><span class="tag" id="modeTag">Read URLs</span><span class="ic" data-i="chevronDown"></span>
                 </button>
               </div>
               <button type="button" class="send" id="sendBtn" title="Send" aria-label="Send" disabled><span class="ic" data-i="arrowUp"></span></button>
@@ -842,11 +842,11 @@
 
     /* ---------- State ---------- */
     const MODES = {
-      decision: { label: 'General & strategy', short: 'General',  icon: 'spark',   desc: 'Reasoning, planning and everyday questions.', tag: 'Web search' },
-      code:     { label: 'Code & architecture', short: 'Code',     icon: 'code',    desc: 'Write, review and design software.',           tag: 'Web search' },
-      research: { label: 'Web research',        short: 'Research', icon: 'compass', desc: 'Live search with sources.',                    tag: 'Web search' },
+      decision: { label: 'General & strategy', short: 'General',  icon: 'spark',   desc: 'Reasoning, planning and everyday questions.', tag: 'Read URLs' },
+      code:     { label: 'Code & architecture', short: 'Code',     icon: 'code',    desc: 'Write, review and design software.',           tag: 'Read URLs' },
+      research: { label: 'Web research',        short: 'Research', icon: 'compass', desc: 'Analyze supplied URLs with cited sources.',    tag: 'Read URLs' },
       banana:   { label: 'Image generation',    short: 'Image',    icon: 'image',   desc: 'Create pictures with Imagen 3.',               tag: 'Imagen 3' },
-      writer:   { label: 'Editorial writing',   short: 'Writing',  icon: 'pen',     desc: 'Drafts, edits and tone.',                      tag: 'Web search' }
+      writer:   { label: 'Editorial writing',   short: 'Writing',  icon: 'pen',     desc: 'Drafts, edits and tone.',                      tag: 'Read URLs' }
     };
     let mode = 'decision';
     let sessionId = Date.now().toString();
