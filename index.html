@@ -2,1584 +2,1938 @@
 <html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="color-scheme" content="dark" />
-  <meta name="theme-color" content="#0b0c0f" />
-  <title>Atlas — Strategic Workspace</title>
-  <link rel="icon" type="image/png" href="/favicon.ico" />
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Atlas AI — Northern Lights Workspace</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <!-- Marked.js for Markdown Rendering -->
   <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js"></script>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            arctic: {
+              bg: '#060b14',
+              surface: '#0b1221',
+              elevated: '#111b30',
+              border: '#1b2842',
+            },
+            polar: {
+              bg: '#f4f9fb',
+              surface: '#eaf3f7',
+              elevated: '#ffffff',
+              border: '#d5e5ec',
+            },
+            aurora: {
+              emerald: '#10b981',
+              teal: '#14b8a6',
+              cyan: '#06b6d4',
+              violet: '#8b5cf6',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
   <style>
     :root {
-      --bg: #0b0c0f;
-      --surface: #101216;
-      --raised: #161920;
-      --hover: #1d2129;
-      --line: rgba(255, 255, 255, 0.07);
-      --line-strong: rgba(255, 255, 255, 0.15);
-      --text: #ececf0;
-      --text-2: #a4a8b3;
-      --text-3: #6f7480;
-      --accent: #8fb0ff;
-      --accent-soft: rgba(143, 176, 255, 0.12);
-      --accent-ink: #0a1022;
-      --danger: #f0616d;
-      --ok: #4ade80;
-      --ease: cubic-bezier(0.16, 1, 0.3, 1);
-      --sans: 'Geist', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-      --mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+      --aurora-opacity-dark: 0.22;
+      --aurora-opacity-light: 0.42;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    [hidden] { display: none !important; }
-
-    html, body { height: 100%; }
-    body {
-      font-family: var(--sans);
-      background: var(--bg);
-      color: var(--text);
-      overflow: hidden;
-      -webkit-font-smoothing: antialiased;
-      letter-spacing: -0.006em;
+    body[data-aurora="subtle"] {
+      --aurora-opacity-dark: 0.14;
+      --aurora-opacity-light: 0.26;
     }
-    ::selection { background: var(--accent-soft); color: #fff; }
-    button { font-family: inherit; color: inherit; }
-    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
-
-    .icon { width: 15px; height: 15px; stroke: currentColor; stroke-width: 1.75; fill: none; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
-    .ic { display: inline-flex; }
-    kbd {
-      font-family: var(--mono); font-size: 10.5px; color: var(--text-3);
-      border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; background: var(--surface);
+    body[data-aurora="vivid"] {
+      --aurora-opacity-dark: 0.32;
+      --aurora-opacity-light: 0.56;
+    }
+    body[data-aurora="off"] {
+      --aurora-opacity-dark: 0;
+      --aurora-opacity-light: 0;
     }
 
-    /* ---------- Buttons ---------- */
-    .btn {
-      height: 40px; padding: 0 14px; border-radius: 9px; font-size: 13.5px; font-weight: 500; cursor: pointer;
-      display: inline-flex; align-items: center; justify-content: center; gap: 9px;
-      border: 1px solid var(--line); background: var(--raised); color: var(--text);
-      transition: background 0.15s, border-color 0.15s, transform 0.1s;
+    /* Ultra-clean custom scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
     }
-    .btn:hover { background: var(--hover); border-color: var(--line-strong); }
-    .btn:active { transform: scale(0.99); }
-    .btn-primary { background: #f4f4f6; color: #0b0c0f; border-color: #f4f4f6; }
-    .btn-primary:hover { background: #fff; border-color: #fff; }
-    .btn-ghost { background: transparent; border-color: transparent; color: var(--text-2); }
-    .btn-ghost:hover { background: rgba(255,255,255,0.05); border-color: transparent; color: var(--text); }
-    .btn-block { width: 100%; }
-
-    .icon-btn {
-      height: 30px; min-width: 30px; padding: 0 8px; border-radius: 7px; border: 1px solid transparent;
-      background: transparent; color: var(--text-2); cursor: pointer; font-size: 12.5px;
-      display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: background 0.12s, color 0.12s;
+    ::-webkit-scrollbar-track {
+      background: transparent;
     }
-    .icon-btn:hover { background: rgba(255,255,255,0.06); color: var(--text); }
-    .icon-btn[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); }
-
-    /* ---------- Auth Overlay ---------- */
-    #authOverlay {
-      position: fixed; inset: 0; z-index: 100; background: var(--bg);
-      display: grid; place-items: center; padding: 24px; overflow: auto;
+    ::-webkit-scrollbar-thumb {
+      background: rgba(20, 184, 166, 0.22);
+      border-radius: 9999px;
     }
-    .auth-glow {
-      position: absolute; inset: 0; pointer-events: none;
-      background: radial-gradient(65% 55% at 50% 0%, rgba(143,176,255,0.11), transparent 70%);
-    }
-    .auth-card {
-      position: relative; width: 100%; max-width: 384px; padding: 32px 28px 24px;
-      background: var(--surface); border: 1px solid var(--line); border-radius: 16px;
-      box-shadow: 0 30px 80px rgba(0,0,0,0.65); animation: rise 0.28s var(--ease);
-    }
-    .auth-mark {
-      width: 40px; height: 40px; border-radius: 11px; display: grid; place-items: center; margin-bottom: 20px;
-      background: var(--raised); border: 1px solid var(--line); color: var(--accent);
-    }
-    .auth-mark .icon { width: 20px; height: 20px; }
-    .auth-title { font-size: 21px; font-weight: 600; letter-spacing: -0.025em; margin-bottom: 6px; }
-    .auth-sub { font-size: 13.5px; color: var(--text-2); line-height: 1.5; margin-bottom: 22px; }
-    .auth-stack { display: flex; flex-direction: column; gap: 10px; }
-    #googleSlot { min-height: 40px; display: flex; justify-content: center; border-radius: 9px; overflow: hidden; }
-    .auth-divider { display: flex; align-items: center; gap: 12px; color: var(--text-3); font-size: 12px; margin: 4px 0; }
-    .auth-divider::before, .auth-divider::after { content: ''; flex: 1; border-bottom: 1px solid var(--line); }
-    .field {
-      width: 100%; height: 40px; padding: 0 12px; border-radius: 9px; font: inherit; font-size: 13.5px;
-      background: var(--bg); border: 1px solid var(--line); color: var(--text); outline: none; transition: border-color 0.15s;
-    }
-    .field:focus { border-color: var(--accent); }
-    .field.invalid { border-color: var(--danger); }
-    .field-error { font-size: 12px; color: var(--danger); margin-top: -4px; }
-    .auth-foot { margin-top: 18px; font-size: 11.5px; color: var(--text-3); text-align: center; line-height: 1.5; }
-
-    /* ---------- Post-Auth Dashboard Window ---------- */
-    #dashboardOverlay {
-      position: fixed; inset: 0; z-index: 95; background: rgba(7, 8, 11, 0.84);
-      backdrop-filter: blur(10px); display: grid; place-items: center; padding: 20px; overflow-y: auto;
-    }
-    .dash-window {
-      width: 100%; max-width: 780px; background: var(--surface); border: 1px solid var(--line-strong);
-      border-radius: 18px; box-shadow: 0 32px 90px rgba(0,0,0,0.75); overflow: hidden;
-      animation: rise 0.3s var(--ease);
-    }
-    .dash-top {
-      padding: 22px 26px; border-bottom: 1px solid var(--line);
-      display: flex; align-items: center; justify-content: space-between; gap: 16px;
-      background: linear-gradient(180deg, rgba(143,176,255,0.06), transparent);
-    }
-    .dash-user { display: flex; align-items: center; gap: 14px; }
-    .dash-avatar {
-      width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center;
-      background: var(--accent-soft); color: var(--accent); font-size: 17px; font-weight: 600;
-      border: 1px solid var(--line-strong); overflow: hidden; flex-shrink: 0;
-    }
-    .dash-avatar img { width: 100%; height: 100%; object-fit: cover; }
-    .dash-title { font-size: 18px; font-weight: 600; letter-spacing: -0.02em; }
-    .dash-meta { font-size: 12.5px; color: var(--text-2); margin-top: 2px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .pill-badge {
-      font-family: var(--mono); font-size: 10.5px; padding: 2px 7px; border-radius: 99px;
-      background: var(--accent-soft); color: var(--accent); border: 1px solid rgba(143,176,255,0.2);
-    }
-    .dash-body { padding: 24px 26px; display: flex; flex-direction: column; gap: 22px; }
-    .dash-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-    .stat-card {
-      padding: 14px 16px; border-radius: 12px; background: var(--raised); border: 1px solid var(--line);
-    }
-    .stat-label { font-size: 11.5px; color: var(--text-3); margin-bottom: 6px; display: flex; align-items: center; justify-content: space-between; }
-    .stat-val { font-size: 20px; font-weight: 600; letter-spacing: -0.02em; }
-    .stat-sub { font-size: 11.5px; color: var(--text-2); margin-top: 3px; }
-    .dash-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 16px; }
-    .dash-panel {
-      background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 16px;
-      display: flex; flex-direction: column; gap: 10px;
-    }
-    .dash-panel-head {
-      font-size: 12px; font-weight: 500; color: var(--text-2); display: flex; align-items: center; justify-content: space-between;
-    }
-    .dash-actions { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-    .dash-action-btn {
-      text-align: left; padding: 11px 12px; border-radius: 9px; background: var(--surface);
-      border: 1px solid var(--line); cursor: pointer; display: flex; flex-direction: column; gap: 4px;
-      transition: background 0.15s, border-color 0.15s;
-    }
-    .dash-action-btn:hover { background: var(--hover); border-color: var(--line-strong); }
-    .dash-action-btn b { font-size: 13px; font-weight: 500; display: flex; align-items: center; gap: 7px; }
-    .dash-action-btn span { font-size: 11.5px; color: var(--text-3); }
-    .dash-recent-list { display: flex; flex-direction: column; gap: 6px; }
-    .dash-recent-item {
-      padding: 9px 11px; border-radius: 8px; background: var(--surface); border: 1px solid var(--line);
-      display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer; font-size: 12.5px;
-    }
-    .dash-recent-item:hover { background: var(--hover); border-color: var(--line-strong); }
-    .dash-recent-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .dash-recent-time { font-family: var(--mono); font-size: 10.5px; color: var(--text-3); flex-shrink: 0; }
-    .dash-foot {
-      padding: 14px 26px; border-top: 1px solid var(--line); background: var(--bg);
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(20, 184, 166, 0.42);
     }
 
-    /* ---------- App Shell ---------- */
-    #app { display: flex; height: 100%; width: 100%; }
-    .scrim { display: none; }
+    /* 60fps GPU-Accelerated Aurora Borealis Ribbons */
+    @keyframes aurora-wave-1 {
+      0%, 100% {
+        transform: translate3d(-6%, -4%, 0) rotate(-7deg) scale(1);
+      }
+      50% {
+        transform: translate3d(7%, 4%, 0) rotate(5deg) scale(1.08);
+      }
+    }
+    @keyframes aurora-wave-2 {
+      0%, 100% {
+        transform: translate3d(6%, 3%, 0) rotate(6deg) scale(1.05);
+      }
+      50% {
+        transform: translate3d(-8%, -4%, 0) rotate(-5deg) scale(0.96);
+      }
+    }
+    @keyframes aurora-wave-3 {
+      0%, 100% {
+        transform: translate3d(0%, -3%, 0) scale(1);
+      }
+      50% {
+        transform: translate3d(-5%, 5%, 0) scale(1.09);
+      }
+    }
+    @keyframes aurora-border-flow {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
 
-    .sidebar {
-      width: 268px; flex-shrink: 0; display: flex; flex-direction: column; padding: 14px 10px 10px;
-      background: var(--surface); border-right: 1px solid var(--line); z-index: 30;
-      transition: margin-left 0.25s var(--ease), transform 0.25s var(--ease);
+    .aurora-layer-1 {
+      animation: aurora-wave-1 22s ease-in-out infinite;
+      will-change: transform;
+      opacity: var(--aurora-opacity-light);
+      transition: opacity 0.4s ease;
     }
-    .sidebar.collapsed { margin-left: -268px; }
-
-    .sb-head { display: flex; align-items: center; justify-content: space-between; padding: 2px 6px 14px; }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 15px; letter-spacing: -0.02em; }
-    .brand-mark {
-      width: 26px; height: 26px; border-radius: 7px; display: grid; place-items: center;
-      background: var(--raised); border: 1px solid var(--line); color: var(--accent);
+    .dark .aurora-layer-1 {
+      opacity: var(--aurora-opacity-dark);
     }
 
-    .new-btn {
-      width: 100%; height: 38px; padding: 0 10px; display: flex; align-items: center; justify-content: space-between;
-      border-radius: 9px; border: 1px solid var(--line); background: var(--raised); font-size: 13.5px; font-weight: 500;
-      cursor: pointer; transition: background 0.15s, border-color 0.15s;
+    .aurora-layer-2 {
+      animation: aurora-wave-2 27s ease-in-out infinite;
+      will-change: transform;
+      opacity: calc(var(--aurora-opacity-light) * 0.85);
+      transition: opacity 0.4s ease;
     }
-    .new-btn:hover { background: var(--hover); border-color: var(--line-strong); }
-    .new-btn span { display: inline-flex; align-items: center; gap: 8px; }
+    .dark .aurora-layer-2 {
+      opacity: calc(var(--aurora-opacity-dark) * 0.85);
+    }
 
-    .search { position: relative; margin: 12px 0 6px; }
-    .search .ic { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--text-3); pointer-events: none; }
-    .search input {
-      width: 100%; height: 32px; padding: 0 10px 0 31px; border-radius: 8px; border: 1px solid transparent;
-      background: rgba(255,255,255,0.04); color: var(--text); font: inherit; font-size: 12.5px; outline: none;
+    .aurora-layer-3 {
+      animation: aurora-wave-3 24s ease-in-out infinite;
+      will-change: transform;
+      opacity: calc(var(--aurora-opacity-light) * 0.75);
+      transition: opacity 0.4s ease;
     }
-    .search input::placeholder { color: var(--text-3); }
-    .search input:focus { border-color: var(--line-strong); background: transparent; }
+    .dark .aurora-layer-3 {
+      opacity: calc(var(--aurora-opacity-dark) * 0.75);
+    }
 
-    .history { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 0; }
-    .history-group { font-size: 11.5px; color: var(--text-3); padding: 14px 8px 6px; font-weight: 500; }
-    .history-item {
-      display: flex; align-items: center; justify-content: space-between; gap: 6px; height: 34px; padding: 0 6px 0 9px;
-      border-radius: 8px; font-size: 13px; color: var(--text-2); cursor: pointer; transition: background 0.12s, color 0.12s;
-    }
-    .history-item:hover { background: rgba(255,255,255,0.05); color: var(--text); }
-    .history-item.active { background: var(--hover); color: var(--text); }
-    .history-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
-    .history-item input {
-      flex: 1; min-width: 0; background: var(--bg); border: 1px solid var(--accent); border-radius: 5px;
-      color: var(--text); font: inherit; font-size: 13px; padding: 3px 6px; outline: none;
-    }
-    .row-btn {
-      background: none; border: none; color: var(--text-3); cursor: pointer; padding: 5px; border-radius: 5px;
-      display: grid; place-items: center; opacity: 0;
-    }
-    .history-item:hover .row-btn, .row-btn:focus-visible { opacity: 1; }
-    .row-btn:hover { color: var(--danger); background: rgba(255,255,255,0.06); }
-    .history-empty { padding: 18px 10px; font-size: 12.5px; color: var(--text-3); line-height: 1.5; }
-
-    .sb-foot { padding-top: 8px; margin-top: 6px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 4px; }
-    .account {
-      width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 7px 8px;
-      background: none; border: none; border-radius: 9px; cursor: pointer; text-align: left;
-    }
-    .account:hover { background: rgba(255,255,255,0.05); }
-    .account-l { display: flex; align-items: center; gap: 10px; min-width: 0; }
-    .avatar {
-      width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; overflow: hidden; flex-shrink: 0;
-      background: var(--accent-soft); color: var(--accent); font-size: 12px; font-weight: 600; border: 1px solid var(--line);
-    }
-    .avatar img { width: 100%; height: 100%; object-fit: cover; }
-    .account-meta { display: flex; flex-direction: column; min-width: 0; }
-    .account-name { font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .account-role { font-size: 11.5px; color: var(--text-3); }
-
-    /* ---------- Main ---------- */
-    .split { flex: 1; display: flex; min-width: 0; overflow: hidden; }
-    .main { flex: 1; min-width: 0; display: flex; flex-direction: column; position: relative; overflow: hidden; }
-
-    .topbar {
-      height: 52px; padding: 0 14px 0 12px; display: flex; align-items: center; justify-content: space-between;
-      border-bottom: 1px solid var(--line); flex-shrink: 0; background: var(--bg); position: relative; z-index: 5;
-    }
-    .tb-group { display: flex; align-items: center; gap: 6px; }
-    .mode-label { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-2); padding: 0 6px; }
-    .status-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 3px rgba(74,222,128,0.14); }
-    .status-dot.busy { background: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); animation: pulse 1.2s ease-in-out infinite; }
-    @keyframes pulse { 50% { opacity: 0.35; } }
-
-    .globe-deco {
-      position: absolute; right: -140px; top: 20px; width: 620px; height: 620px; pointer-events: none; color: #fff; opacity: 0.05;
-      -webkit-mask-image: radial-gradient(closest-side, #000 40%, transparent 100%);
-      mask-image: radial-gradient(closest-side, #000 40%, transparent 100%);
-      transition: opacity 0.4s;
-    }
-    .main:not(.is-empty) .globe-deco { opacity: 0; }
-
-    .scroller { flex: 1; overflow-y: auto; display: flex; flex-direction: column; align-items: center; padding: 32px 24px 12px; position: relative; scroll-behavior: auto; }
-
-    /* Hero */
-    .hero { width: 100%; max-width: 680px; margin: auto 0; padding-bottom: 6vh; position: relative; }
-    .hero h1 { font-size: clamp(26px, 4vw, 34px); font-weight: 500; letter-spacing: -0.035em; line-height: 1.15; margin-bottom: 10px; }
-    .hero p { font-size: 15px; color: var(--text-2); margin-bottom: 30px; max-width: 46ch; line-height: 1.5; }
-    .starters { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-    .starter {
-      text-align: left; padding: 16px; border-radius: 12px; cursor: pointer; display: flex; flex-direction: column; gap: 10px;
-      background: var(--surface); border: 1px solid var(--line); transition: background 0.15s, border-color 0.15s, transform 0.15s var(--ease);
-    }
-    .starter:hover { background: var(--raised); border-color: var(--line-strong); transform: translateY(-1px); }
-    .starter .ic { color: var(--accent); }
-    .starter b { display: block; font-size: 14px; font-weight: 500; margin-bottom: 3px; letter-spacing: -0.012em; }
-    .starter span.d { font-size: 12.5px; line-height: 1.45; color: var(--text-3); }
-
-    /* Messages */
-    .stream { width: 100%; max-width: 700px; display: none; flex-direction: column; gap: 30px; padding-bottom: 28px; }
-    .row { display: flex; flex-direction: column; width: 100%; animation: rise 0.28s var(--ease); }
-    @keyframes rise { from { opacity: 0; transform: translateY(6px); } }
-    .row.user { align-items: flex-end; }
-    .row.user .bubble {
-      max-width: 84%; padding: 11px 16px; border-radius: 16px 16px 4px 16px; font-size: 14.5px; line-height: 1.58;
-      background: var(--raised); border: 1px solid var(--line); white-space: pre-wrap; overflow-wrap: anywhere;
-    }
-    .attached { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-2); margin-bottom: 6px; }
-
-    .row.assistant { gap: 8px; }
-    .a-head { display: flex; align-items: center; gap: 9px; font-size: 12.5px; font-weight: 500; color: var(--text-2); }
-    .a-badge { width: 22px; height: 22px; border-radius: 6px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); }
-    .a-badge .icon { width: 13px; height: 13px; }
-    .stats { font-family: var(--mono); font-size: 11px; color: var(--text-3); font-weight: 400; }
-    .a-body { padding-left: 31px; }
-    .md { font-size: 15px; line-height: 1.72; overflow-wrap: anywhere; }
-    .md > *:first-child { margin-top: 0; }
-    .md p { margin: 0 0 14px; }
-    .md > *:last-child { margin-bottom: 0; }
-    .md ul, .md ol { padding-left: 22px; margin: 0 0 14px; }
-    .md li { margin-bottom: 6px; }
-    .md li::marker { color: var(--text-3); }
-    .md h1, .md h2, .md h3, .md h4 { margin: 24px 0 8px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.3; }
-    .md h1 { font-size: 20px; } .md h2 { font-size: 17.5px; } .md h3, .md h4 { font-size: 15.5px; }
-    .md a { color: var(--accent); text-decoration: underline; text-decoration-color: rgba(143,176,255,0.35); text-underline-offset: 3px; }
-    .md a:hover { text-decoration-color: var(--accent); }
-    .md blockquote { margin: 0 0 14px; padding: 2px 0 2px 14px; border-left: 2px solid var(--line-strong); color: var(--text-2); }
-    .md hr { border: none; border-top: 1px solid var(--line); margin: 20px 0; }
-    .md strong { font-weight: 600; }
-    .md code {
-      font-family: var(--mono); font-size: 12.5px; padding: 1.5px 5px; border-radius: 5px;
-      background: var(--raised); border: 1px solid var(--line);
-    }
-    .table-wrap { overflow-x: auto; margin: 0 0 14px; border: 1px solid var(--line); border-radius: 10px; }
-    .md table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
-    .md th, .md td { padding: 9px 13px; text-align: left; border-bottom: 1px solid var(--line); }
-    .md tr:last-child td { border-bottom: none; }
-    .md th { background: var(--surface); font-weight: 500; color: var(--text-2); white-space: nowrap; }
-
-    .code-box { margin: 0 0 14px; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); background: #0d0f13; }
-    .code-head {
-      display: flex; align-items: center; justify-content: space-between; padding: 6px 8px 6px 14px;
-      background: var(--surface); border-bottom: 1px solid var(--line); font-family: var(--mono); font-size: 11.5px; color: var(--text-3);
-    }
-    .code-actions { display: flex; gap: 2px; }
-    .code-btn {
-      background: none; border: none; cursor: pointer; color: var(--text-2); font-size: 12px; padding: 4px 8px; border-radius: 6px;
-      display: inline-flex; align-items: center; gap: 5px;
-    }
-    .code-btn:hover { background: rgba(255,255,255,0.07); color: var(--text); }
-    .code-box pre { margin: 0; padding: 14px 16px; overflow-x: auto; }
-    .code-box pre code { background: none; border: none; padding: 0; font-size: 12.8px; line-height: 1.6; }
-    .hljs { background: transparent !important; padding: 0 !important; }
-
-    .thinking { display: inline-flex; gap: 5px; padding: 10px 0; }
-    .thinking i { width: 6px; height: 6px; border-radius: 50%; background: var(--text-3); animation: bounce 1.1s infinite ease-in-out; }
-    .thinking i:nth-child(2) { animation-delay: 0.15s; } .thinking i:nth-child(3) { animation-delay: 0.3s; }
-    @keyframes bounce { 0%, 80%, 100% { opacity: 0.3; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
-    .streaming .md > :last-child::after {
-      content: ''; display: inline-block; width: 7px; height: 15px; margin-left: 3px; vertical-align: text-bottom;
-      background: var(--accent); border-radius: 1.5px; animation: blink 1s steps(2) infinite;
-    }
-    @keyframes blink { 50% { opacity: 0; } }
-
-    .art-box { margin-top: 14px; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); background: var(--surface); }
-    .art-box img { width: 100%; display: block; max-height: 460px; object-fit: cover; }
-    .art-foot { display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; font-size: 12.5px; color: var(--text-2); border-top: 1px solid var(--line); }
-    .art-foot a { color: var(--text); text-decoration: none; padding: 4px 10px; border-radius: 7px; background: var(--raised); border: 1px solid var(--line); font-size: 12px; display: inline-flex; gap: 6px; align-items: center; }
-    .art-foot a:hover { background: var(--hover); }
-
-    .error-box {
-      display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 12px 14px; border-radius: 10px;
-      background: rgba(240,97,109,0.08); border: 1px solid rgba(240,97,109,0.28); font-size: 13.5px; line-height: 1.5; color: #f5a3aa;
-    }
-    .error-box .btn { height: 30px; font-size: 12.5px; flex-shrink: 0; }
-
-    .a-actions { display: flex; align-items: center; gap: 4px; padding-left: 23px; margin-top: 2px; }
-    .act {
-      background: none; border: none; cursor: pointer; color: var(--text-3); font-size: 12px; padding: 4px 8px; border-radius: 6px;
-      display: inline-flex; align-items: center; gap: 6px; transition: color 0.12s, background 0.12s;
-    }
-    .act:hover { color: var(--text); background: rgba(255,255,255,0.06); }
-
-    .jump {
-      position: sticky; bottom: 8px; align-self: center; margin-top: -40px; z-index: 4; width: 34px; height: 34px; border-radius: 50%;
-      display: grid; place-items: center; cursor: pointer; background: var(--raised); border: 1px solid var(--line-strong); color: var(--text);
-      box-shadow: 0 8px 24px rgba(0,0,0,0.4);
-    }
-    .jump:hover { background: var(--hover); }
-
-    /* Composer */
-    .composer { width: 100%; max-width: 748px; margin: 0 auto; padding: 4px 24px calc(14px + env(safe-area-inset-bottom, 0px)); flex-shrink: 0; position: relative; }
-    .chip {
-      display: inline-flex; align-items: center; gap: 8px; padding: 5px 6px 5px 10px; margin-bottom: 8px; font-size: 12.5px;
-      background: var(--raised); border: 1px solid var(--line); border-radius: 9px; max-width: 100%;
-    }
-    .chip img { width: 24px; height: 24px; border-radius: 5px; object-fit: cover; }
-    .chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 280px; }
-    .chip button { background: none; border: none; cursor: pointer; color: var(--text-3); display: grid; place-items: center; padding: 3px; border-radius: 5px; }
-    .chip button:hover { color: var(--text); background: rgba(255,255,255,0.08); }
-
-    .box {
-      background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 12px 12px 10px 16px;
-      transition: border-color 0.15s, box-shadow 0.15s;
-    }
-    .box:focus-within { border-color: rgba(143,176,255,0.4); box-shadow: 0 0 0 4px rgba(143,176,255,0.07); }
-    textarea {
-      display: block; width: 100%; background: transparent; border: none; outline: none; resize: none; color: var(--text);
-      font: inherit; font-size: 14.5px; line-height: 1.55; min-height: 28px; max-height: 200px; padding: 2px 0;
-    }
-    textarea::placeholder { color: var(--text-3); }
-    .tools { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; gap: 8px; }
-    .tools-l { display: flex; align-items: center; gap: 2px; flex-wrap: wrap; }
-    .tool {
-      height: 30px; padding: 0 9px; border-radius: 8px; border: 1px solid transparent; background: none; cursor: pointer;
-      color: var(--text-2); font-size: 12.5px; display: inline-flex; align-items: center; gap: 6px; transition: background 0.12s, color 0.12s;
-    }
-    .tool:hover { background: rgba(255,255,255,0.06); color: var(--text); }
-    .tool.recording { color: var(--danger); background: rgba(240,97,109,0.12); }
-    .mode-btn { color: var(--text); background: rgba(255,255,255,0.05); }
-    .mode-btn .tag { font-family: var(--mono); font-size: 10.5px; color: var(--text-3); }
-    .send {
-      width: 34px; height: 34px; border-radius: 10px; border: none; cursor: pointer; display: grid; place-items: center; flex-shrink: 0;
-      background: var(--accent); color: var(--accent-ink); transition: transform 0.1s, opacity 0.15s, background 0.15s;
-    }
-    .send:hover { background: #a8c1ff; }
-    .send:active { transform: scale(0.94); }
-    .send:disabled { opacity: 0.28; cursor: default; background: var(--text-3); }
-    .send.stop { background: var(--danger); color: #fff; }
-    .send.stop .icon { fill: currentColor; }
-    .fine { text-align: center; font-size: 11.5px; color: var(--text-3); margin-top: 9px; }
-
-    .pop {
-      position: absolute; left: 24px; bottom: calc(100% - 4px); width: 300px; z-index: 20; padding: 6px;
-      background: var(--raised); border: 1px solid var(--line-strong); border-radius: 13px; box-shadow: 0 20px 50px rgba(0,0,0,0.55);
-      animation: rise 0.18s var(--ease);
-    }
-    .pop button {
-      width: 100%; display: flex; align-items: flex-start; gap: 11px; text-align: left; padding: 9px 10px; border-radius: 9px;
-      background: none; border: none; cursor: pointer;
-    }
-    .pop button:hover, .pop button[aria-checked="true"] { background: rgba(255,255,255,0.06); }
-    .pop .ic { margin-top: 2px; color: var(--text-2); }
-    .pop button[aria-checked="true"] .ic { color: var(--accent); }
-    .pop b { display: block; font-size: 13px; font-weight: 500; }
-    .pop small { font-size: 12px; color: var(--text-3); line-height: 1.4; }
-    .pop .tick { margin-left: auto; color: var(--accent); opacity: 0; margin-top: 2px; }
-    .pop button[aria-checked="true"] .tick { opacity: 1; }
-
-    /* Preview drawer */
-    .drawer {
-      width: 0; flex-shrink: 0; display: flex; flex-direction: column; overflow: hidden; background: var(--surface);
-      border-left: 0 solid var(--line); transition: width 0.3s var(--ease);
-    }
-    .drawer.open { width: min(48%, 720px); min-width: 380px; border-left-width: 1px; }
-    .drawer-head { height: 52px; padding: 0 10px 0 16px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); font-size: 13px; font-weight: 500; flex-shrink: 0; min-width: 380px; }
-    .drawer-body { flex: 1; position: relative; min-width: 380px; }
-    .drawer iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: none; background: #fff; }
-    .drawer-empty { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 32px; color: var(--text-3); font-size: 13px; line-height: 1.6; }
-
-    /* Modal */
-    .overlay {
-      position: fixed; inset: 0; z-index: 60; display: none; place-items: center; padding: 16px;
-      background: rgba(0,0,0,0.62); backdrop-filter: blur(4px);
-    }
-    .overlay.open { display: grid; }
-    .modal { width: 100%; max-width: 420px; background: var(--surface); border: 1px solid var(--line-strong); border-radius: 16px; overflow: hidden; animation: rise 0.22s var(--ease); }
-    .modal-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 14px 14px 20px; border-bottom: 1px solid var(--line); font-size: 14px; font-weight: 500; }
-    .modal-body { padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 8px; font-size: 13px; }
-    .info { display: flex; justify-content: space-between; gap: 16px; padding: 10px 12px; background: var(--raised); border: 1px solid var(--line); border-radius: 9px; }
-    .info span:first-child { color: var(--text-2); }
-    .info span:last-child { text-align: right; overflow-wrap: anywhere; }
-    .modal h3 { font-size: 12.5px; font-weight: 500; color: var(--text-3); margin: 12px 0 2px; }
-    .sc { display: flex; justify-content: space-between; align-items: center; padding: 4px 2px; color: var(--text-2); }
-    .sc .keys { display: flex; gap: 4px; }
-    .danger { color: var(--danger) !important; margin-top: 8px; }
-
-    .drop {
-      position: fixed; inset: 12px; z-index: 90; display: none; place-items: center; text-align: center; pointer-events: none;
-      border: 1.5px dashed var(--accent); border-radius: 18px; background: rgba(11,12,15,0.86); color: var(--accent); font-size: 15px; font-weight: 500;
-    }
-    .drop.show { display: grid; }
-
-    .toast {
-      position: fixed; left: 50%; bottom: 28px; transform: translate(-50%, 20px); z-index: 120; opacity: 0; pointer-events: none;
-      padding: 10px 16px; border-radius: 10px; font-size: 13px; background: var(--raised); border: 1px solid var(--line-strong);
-      box-shadow: 0 12px 36px rgba(0,0,0,0.5); transition: opacity 0.2s, transform 0.25s var(--ease);
-    }
-    .toast.show { opacity: 1; transform: translate(-50%, 0); }
-
-    ::-webkit-scrollbar { width: 8px; height: 8px; }
-    ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.09); border-radius: 99px; border: 2px solid transparent; background-clip: padding-box; }
-    ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.18); background-clip: padding-box; border: 2px solid transparent; }
-
-    /* ---------- Responsive ---------- */
-    @media (max-width: 860px) {
-      .sidebar { position: fixed; inset: 0 auto 0 0; margin-left: 0; transform: translateX(-100%); box-shadow: 0 0 60px rgba(0,0,0,0.6); }
-      .sidebar:not(.collapsed) { transform: none; }
-      .sidebar.collapsed { margin-left: 0; }
-      .scrim { display: block; position: fixed; inset: 0; z-index: 25; background: rgba(0,0,0,0.55); opacity: 0; pointer-events: none; transition: opacity 0.2s; }
-      .scrim.show { opacity: 1; pointer-events: auto; }
-      .drawer { position: fixed; inset: 0; z-index: 40; width: 100%; min-width: 0; transform: translateX(100%); transition: transform 0.3s var(--ease); }
-      .drawer.open { width: 100%; transform: none; }
-      .drawer-head, .drawer-body { min-width: 0; }
-      .scroller { padding: 20px 16px 8px; }
-      .composer { padding-left: 14px; padding-right: 14px; }
-      .pop { left: 14px; }
-      .globe-deco { right: -260px; }
-      .dash-grid { grid-template-columns: 1fr; }
-    }
-    @media (max-width: 560px) {
-      .starters, .dash-stats, .dash-actions { grid-template-columns: 1fr; }
-      .tool .lbl { display: none; }
-      .fine { display: none; }
-      .a-body, .a-actions { padding-left: 0; }
-      .dash-top { flex-direction: column; align-items: flex-start; }
-    }
     @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+      .aurora-layer-1,
+      .aurora-layer-2,
+      .aurora-layer-3 {
+        animation: none !important;
+      }
+    }
+
+    /* Frosted Glassmorphism */
+    .frosted-glass {
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+
+    /* Iridescent Aurora Hover & Focus Border */
+    .aurora-border-glow {
+      position: relative;
+      transition: box-shadow 0.3s ease, border-color 0.3s ease, transform 0.2s ease;
+    }
+    .aurora-border-glow:hover,
+    .aurora-border-glow:focus-within {
+      border-color: rgba(20, 184, 166, 0.52);
+      box-shadow:
+        0 8px 30px -8px rgba(16, 185, 129, 0.20),
+        0 4px 18px -4px rgba(139, 92, 246, 0.16),
+        0 0 0 1px rgba(6, 182, 212, 0.22);
+    }
+
+    /* Animated Iridescent Rim on Composer Focus / Streaming */
+    .composer-aurora-shell:focus-within::before,
+    .composer-aurora-shell.is-streaming::before {
+      content: '';
+      position: absolute;
+      inset: -1.5px;
+      border-radius: 27px;
+      padding: 1.5px;
+      background: linear-gradient(135deg, rgba(16,185,129,0.7), rgba(6,182,212,0.7), rgba(139,92,246,0.7), rgba(16,185,129,0.7));
+      background-size: 300% 300%;
+      animation: aurora-border-flow 6s ease infinite;
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+    }
+
+    /* Sidebar & Canvas Transitions */
+    .sidebar-transition {
+      transition: width 0.25s cubic-bezier(0.2, 0, 0, 1), transform 0.25s cubic-bezier(0.2, 0, 0, 1);
+    }
+    .canvas-transition {
+      transition: width 0.28s cubic-bezier(0.2, 0, 0, 1), opacity 0.2s ease;
+    }
+
+    /* Editorial Prose Styling */
+    .prose-atlas {
+      line-height: 1.72;
+      font-size: 0.965rem;
+    }
+    .prose-atlas p {
+      margin-bottom: 0.95rem;
+    }
+    .prose-atlas p:last-child {
+      margin-bottom: 0;
+    }
+    .prose-atlas h1, .prose-atlas h2, .prose-atlas h3 {
+      font-weight: 600;
+      margin-top: 1.35rem;
+      margin-bottom: 0.55rem;
+      letter-spacing: -0.015em;
+    }
+    .prose-atlas h1 { font-size: 1.32rem; }
+    .prose-atlas h2 { font-size: 1.15rem; }
+    .prose-atlas h3 { font-size: 1.02rem; }
+    .prose-atlas ul, .prose-atlas ol {
+      padding-left: 1.35rem;
+      margin-bottom: 0.95rem;
+    }
+    .prose-atlas ul { list-style-type: disc; }
+    .prose-atlas ol { list-style-type: decimal; }
+    .prose-atlas li { margin-bottom: 0.35rem; }
+    .prose-atlas code:not(pre code) {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.84em;
+      padding: 0.14rem 0.38rem;
+      border-radius: 0.375rem;
+    }
+    .dark .prose-atlas code:not(pre code) {
+      background-color: #111b30;
+      color: #6ee7b7;
+      border: 1px solid rgba(20, 184, 166, 0.2);
+    }
+    html:not(.dark) .prose-atlas code:not(pre code) {
+      background-color: #e2f1f5;
+      color: #0f766e;
+    }
+    .prose-atlas blockquote {
+      border-left: 3px solid #10b981;
+      padding-left: 0.95rem;
+      font-style: italic;
+      opacity: 0.92;
+      margin: 0.95rem 0;
+    }
+    .prose-atlas a {
+      color: #06b6d4;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    textarea.composer-input {
+      resize: none;
+      max-height: 200px;
+      overflow-y: auto;
+    }
+
+    @keyframes pulse-ring {
+      0% { transform: scale(0.95); opacity: 0.75; }
+      50% { transform: scale(1.18); opacity: 0.2; }
+      100% { transform: scale(0.95); opacity: 0.75; }
+    }
+    .dictate-pulse::before {
+      content: '';
+      position: absolute;
+      inset: -3px;
+      border-radius: 9999px;
+      background: #ef4444;
+      animation: pulse-ring 1.5s infinite;
+      z-index: -1;
     }
   </style>
 </head>
-<body>
+<body data-aurora="vivid" class="bg-polar-bg text-slate-900 dark:bg-arctic-bg dark:text-slate-100 antialiased selection:bg-emerald-400/25 selection:text-emerald-300 overflow-hidden h-screen w-screen flex relative">
 
-  <!-- ===== 1. Sign in / Sign up ===== -->
-  <div id="authOverlay">
-    <div class="auth-glow"></div>
-    <div class="auth-card">
-      <div class="auth-mark"><span class="ic" data-i="logo"></span></div>
-      <h1 class="auth-title">Sign in to Atlas</h1>
-      <p class="auth-sub">Access your strategic workspace, live research, and interactive preview studio.</p>
+  <!-- ===================================================================== -->
+  <!-- 1. AURORA BOREALIS AMBIENT CANVAS (DARK: ARCTIC MIDNIGHT / LIGHT: POLAR MIST) -->
+  <!-- ===================================================================== -->
+  <div aria-hidden="true" class="fixed inset-0 pointer-events-none overflow-hidden z-0">
+    <!-- Top Left -> Center Curtain (Emerald -> Glacial Cyan -> Teal) -->
+    <div class="aurora-layer-1 absolute -top-36 left-[4%] w-[66vw] h-[360px] rounded-full blur-[115px] bg-gradient-to-r from-emerald-300 via-sky-200 to-teal-300 dark:from-emerald-500 dark:via-cyan-500 dark:to-teal-400"></div>
+    <!-- Top Right Curtain (Violet -> Glacial Cyan -> Emerald) -->
+    <div class="aurora-layer-2 absolute -top-28 right-[2%] w-[56vw] h-[320px] rounded-full blur-[125px] bg-gradient-to-l from-violet-200 via-sky-200 to-emerald-200 dark:from-violet-600 dark:via-cyan-500 dark:to-emerald-500"></div>
+    <!-- Subtle Bottom Horizon Mist behind Floating Composer -->
+    <div class="aurora-layer-3 absolute -bottom-40 left-1/2 -translate-x-1/2 w-[72vw] h-[270px] rounded-full blur-[125px] bg-gradient-to-r from-emerald-200 via-cyan-200 to-violet-200 dark:from-teal-500 dark:via-emerald-500 dark:to-violet-600"></div>
+  </div>
 
-      <div class="auth-stack">
-        <!-- Official Google GSI button slot -->
-        <div id="googleSlot" hidden></div>
-
-        <!-- Custom Google button (always visible until GSI renders, acts as smart fallback) -->
-        <button type="button" class="btn btn-primary btn-block" id="googleFallbackBtn">
-          <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
-            <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
-            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/>
-            <path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/>
-            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
-          </svg>
-          Continue with Google
-        </button>
-
-        <!-- Email sign-in / sign-up -->
-        <div id="emailForm" hidden class="auth-stack">
-          <input class="field" id="emailNameInput" type="text" autocomplete="name" placeholder="Your name (optional)" aria-label="Your name" />
-          <input class="field" id="emailInput" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" aria-label="Email address" />
-          <div class="field-error" id="emailError" hidden>Enter a valid email address.</div>
-          <button type="button" class="btn btn-primary btn-block" id="emailContinueBtn">Continue to Workspace</button>
-        </div>
-
-        <button type="button" class="btn btn-block" id="emailAuthBtn"><span class="ic" data-i="mail"></span>Continue with email</button>
-        <div class="auth-divider">or</div>
-        <button type="button" class="btn btn-ghost btn-block" id="guestAuthBtn">Continue as guest</button>
+  <!-- Drag & Drop Full-Window Overlay -->
+  <div id="global-drop-overlay" class="fixed inset-0 z-50 hidden items-center justify-center bg-arctic-bg/80 frosted-glass pointer-events-none">
+    <div class="px-8 py-6 rounded-3xl bg-arctic-surface/90 border-2 border-dashed border-teal-400 text-center shadow-2xl">
+      <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-500 via-cyan-500 to-violet-600 flex items-center justify-center text-white mx-auto mb-3">
+        <i data-lucide="upload-cloud" class="w-6 h-6"></i>
       </div>
-      <p class="auth-foot">Threads and workspace preferences are saved locally in your browser.</p>
+      <p class="text-sm font-semibold text-white">Drop files to attach to Atlas AI</p>
+      <p class="text-xs text-slate-400 mt-1">Supports code, markdown, PDFs, and images</p>
     </div>
   </div>
 
-  <!-- ===== 2. Post-Sign-In / Sign-Up Dashboard Window ===== -->
-  <div id="dashboardOverlay" hidden role="dialog" aria-modal="true" aria-label="Workspace Dashboard">
-    <div class="dash-window">
-      <div class="dash-top">
-        <div class="dash-user">
-          <div class="dash-avatar" id="dashAvatar">U</div>
-          <div>
-            <div class="dash-title" id="dashGreeting">Welcome to Atlas</div>
-            <div class="dash-meta">
-              <span id="dashEmail">user@atlas.local</span>
-              <span class="pill-badge" id="dashRoleBadge">Workspace Ready</span>
-            </div>
+  <!-- Toast Notification Banner (No alert/confirm) -->
+  <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="mobile-backdrop" onclick="toggleSidebar(false)" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-30 hidden lg:hidden transition-opacity"></div>
+
+  <!-- ===================================================================== -->
+  <!-- 2. COLLAPSIBLE LEFT SIDEBAR (CTRL+B)                                  -->
+  <!-- ===================================================================== -->
+  <aside id="sidebar" class="sidebar-transition fixed lg:static inset-y-0 left-0 z-40 w-[272px] bg-polar-surface/80 dark:bg-arctic-surface/80 frosted-glass border-r border-polar-border dark:border-arctic-border flex flex-col justify-between shrink-0 overflow-hidden select-none">
+
+    <!-- Top Section: Brand + Collapse + New Chat + Studio Modes -->
+    <div class="p-3 flex flex-col gap-3">
+      <!-- Brand Header -->
+      <div class="flex items-center justify-between px-1.5 pt-1">
+        <div class="flex items-center gap-2.5">
+          <!-- Custom Glowing Aurora Geometric Emblem -->
+          <div class="w-7 h-7 rounded-xl bg-gradient-to-br from-emerald-400 via-cyan-500 to-violet-600 flex items-center justify-center text-white shadow-md shadow-emerald-500/25">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2L3 19h18L12 2z"></path>
+              <path d="M12 9l-4.5 10h9L12 9z" opacity="0.65"></path>
+            </svg>
           </div>
+          <span class="font-semibold tracking-tight text-[15px]">Atlas</span>
+          <span class="text-[10px] font-medium uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-gradient-to-r from-emerald-500/15 via-cyan-500/15 to-violet-500/15 text-emerald-700 dark:text-teal-300 border border-teal-500/25">Aurora</span>
         </div>
-        <button type="button" class="btn btn-primary" id="enterWorkspaceBtn">
-          <span>Open Workspace</span>
-          <span class="ic" data-i="arrowUp" style="transform: rotate(90deg);"></span>
+
+        <!-- Collapse Sidebar Button -->
+        <button onclick="toggleSidebar(false)" class="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 hover:bg-white/60 dark:hover:bg-arctic-elevated transition-colors" title="Collapse sidebar (Ctrl+B)">
+          <i data-lucide="panel-left-close" class="w-4 h-4"></i>
         </button>
       </div>
 
-      <div class="dash-body">
-        <div class="dash-stats">
-          <div class="stat-card">
-            <div class="stat-label"><span>Saved Threads</span><span class="ic" data-i="spark" style="color:var(--accent)"></span></div>
-            <div class="stat-val" id="dashThreadCount">0</div>
-            <div class="stat-sub">Stored locally on device</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-label"><span>Language Engine</span><span class="status-dot"></span></div>
-            <div class="stat-val" style="font-size:16px;padding-top:3px;">Gemini 3.5 Flash</div>
-            <div class="stat-sub">Live web search enabled</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-label"><span>Visual &amp; Code Studio</span><span class="ic" data-i="code" style="color:var(--accent)"></span></div>
-            <div class="stat-val" style="font-size:16px;padding-top:3px;">Imagen 3 + Canvas</div>
-            <div class="stat-sub">16:9 art &amp; live HTML preview</div>
-          </div>
-        </div>
-
-        <div class="dash-grid">
-          <div class="dash-panel">
-            <div class="dash-panel-head"><span>Quick Launch Mode</span></div>
-            <div class="dash-actions">
-              <button type="button" class="dash-action-btn" data-dash-mode="decision">
-                <b><span class="ic" data-i="spark" style="color:var(--accent)"></span>General</b>
-                <span>Strategy &amp; reasoning</span>
-              </button>
-              <button type="button" class="dash-action-btn" data-dash-mode="code">
-                <b><span class="ic" data-i="code" style="color:var(--accent)"></span>Code Studio</b>
-                <span>Build &amp; live preview</span>
-              </button>
-              <button type="button" class="dash-action-btn" data-dash-mode="research">
-                <b><span class="ic" data-i="compass" style="color:var(--accent)"></span>Research</b>
-                <span>Sourced web briefing</span>
-              </button>
-              <button type="button" class="dash-action-btn" data-dash-mode="banana">
-                <b><span class="ic" data-i="image" style="color:var(--accent)"></span>Image Studio</b>
-                <span>Generate with Imagen 3</span>
-              </button>
-            </div>
-          </div>
-
-          <div class="dash-panel">
-            <div class="dash-panel-head"><span>Recent Activity</span><span id="dashRecentHint">Click to resume</span></div>
-            <div class="dash-recent-list" id="dashRecentList"></div>
-          </div>
-        </div>
-      </div>
-
-      <div class="dash-foot">
-        <span style="font-size:12px;color:var(--text-3);">Tip: Press <kbd>Ctrl K</kbd> anytime for a fresh thread.</span>
-        <div class="tb-group">
-          <button type="button" class="btn btn-ghost" id="dashSwitchAccountBtn" style="height:34px;font-size:12.5px;">Switch account</button>
-          <button type="button" class="btn" id="dashNewThreadBtn" style="height:34px;font-size:12.5px;">Start blank thread</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ===== 3. Main Workspace App ===== -->
-  <div id="app" hidden>
-    <div class="scrim" id="scrim"></div>
-
-    <aside class="sidebar" id="sidebar" aria-label="Threads">
-      <div class="sb-head">
-        <div class="brand"><div class="brand-mark"><span class="ic" data-i="logo"></span></div>Atlas</div>
-        <div class="tb-group">
-          <button type="button" class="icon-btn" id="openDashBtn" title="Open Dashboard" aria-label="Open Dashboard"><span class="ic" data-i="grid"></span></button>
-          <button type="button" class="icon-btn" id="closeSidebarBtn" title="Hide sidebar" aria-label="Hide sidebar"><span class="ic" data-i="panel"></span></button>
-        </div>
-      </div>
-
-      <button type="button" class="new-btn" id="newChatBtn">
-        <span><span class="ic" data-i="plus"></span>New thread</span>
-        <kbd id="newKbd">Ctrl K</kbd>
+      <!-- Prominent + New Chat Button (Ctrl+K) -->
+      <button onclick="startNewChat()" class="aurora-border-glow group w-full flex items-center justify-between px-3 py-2.5 rounded-xl bg-white/85 dark:bg-arctic-elevated/85 border border-polar-border dark:border-arctic-border shadow-2xs transition-all text-sm font-medium">
+        <span class="flex items-center gap-2.5">
+          <i data-lucide="plus" class="w-4 h-4 text-emerald-500 dark:text-teal-400"></i>
+          <span>New chat</span>
+        </span>
+        <kbd class="text-[11px] font-mono px-1.5 py-0.5 rounded bg-slate-100/90 dark:bg-arctic-surface text-slate-500 dark:text-slate-400 border border-slate-200/80 dark:border-slate-700/70">Ctrl K</kbd>
       </button>
 
-      <div class="search">
-        <span class="ic" data-i="search"></span>
-        <input id="searchInput" type="search" placeholder="Search threads" aria-label="Search threads" autocomplete="off" />
-      </div>
-
-      <div class="history" id="historyList"></div>
-
-      <div class="sb-foot">
-        <button type="button" class="account" id="openSettingsBtn" aria-label="Open settings">
-          <div class="account-l">
-            <div class="avatar" id="userAvatar">U</div>
-            <div class="account-meta">
-              <span class="account-name" id="userName">User</span>
-              <span class="account-role" id="userRole">Local session</span>
-            </div>
-          </div>
-          <span class="ic" style="color:var(--text-3)" data-i="sliders"></span>
+      <!-- Quick-Launch Studio Modes -->
+      <div class="flex flex-col gap-0.5 pt-1">
+        <div class="px-2.5 pb-1 text-[11px] font-medium uppercase tracking-wider text-slate-400 dark:text-slate-500">Studios</div>
+        <button onclick="setMode('General')" data-sidebar-mode="General" class="sidebar-mode-btn flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-[13px] font-medium transition-all text-slate-700 dark:text-slate-200 hover:bg-white/60 dark:hover:bg-arctic-elevated/70">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5 text-emerald-500 dark:text-emerald-400"></i>
+          <span>General</span>
+        </button>
+        <button onclick="setMode('Code Studio')" data-sidebar-mode="Code Studio" class="sidebar-mode-btn flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-[13px] font-medium transition-all text-slate-600 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-arctic-elevated/70">
+          <i data-lucide="code-2" class="w-3.5 h-3.5 text-cyan-500 dark:text-cyan-400"></i>
+          <span>Code Studio</span>
+        </button>
+        <button onclick="setMode('Research')" data-sidebar-mode="Research" class="sidebar-mode-btn flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-[13px] font-medium transition-all text-slate-600 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-arctic-elevated/70">
+          <i data-lucide="compass" class="w-3.5 h-3.5 text-teal-500 dark:text-teal-400"></i>
+          <span>Research</span>
+        </button>
+        <button onclick="setMode('Image Studio')" data-sidebar-mode="Image Studio" class="sidebar-mode-btn flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-[13px] font-medium transition-all text-slate-600 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-arctic-elevated/70">
+          <i data-lucide="image" class="w-3.5 h-3.5 text-violet-500 dark:text-violet-400"></i>
+          <span>Image Studio</span>
         </button>
       </div>
-    </aside>
+    </div>
 
-    <div class="split">
-      <main class="main is-empty" id="main">
-        <svg class="globe-deco" viewBox="0 0 400 400" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true">
-          <circle cx="200" cy="200" r="190"/>
-          <ellipse cx="200" cy="200" rx="190" ry="70"/>
-          <ellipse cx="200" cy="200" rx="190" ry="140"/>
-          <ellipse cx="200" cy="200" rx="70" ry="190"/>
-          <ellipse cx="200" cy="200" rx="140" ry="190"/>
-          <path d="M10 200h380M200 10v380"/>
-        </svg>
+    <!-- Middle Section: Persistent Thread History Grouped by Today / Previous -->
+    <div class="flex-1 overflow-y-auto px-3 py-1">
+      <div id="thread-list" class="flex flex-col gap-3">
+        <!-- Populated dynamically via JS -->
+      </div>
+    </div>
 
-        <header class="topbar">
-          <div class="tb-group">
-            <button type="button" class="icon-btn" id="toggleSidebarBtn" title="Toggle sidebar" aria-label="Toggle sidebar"><span class="ic" data-i="panel"></span></button>
-            <span class="mode-label"><span class="status-dot" id="statusDot"></span><span id="modeLabel">General &amp; strategy</span></span>
+    <!-- Bottom Utility Section: Model Selector, Theme, Settings & User Profile -->
+    <div class="p-3 border-t border-polar-border dark:border-arctic-border flex flex-col gap-2 bg-polar-surface/65 dark:bg-arctic-surface/75">
+      <!-- Model Selector -->
+      <div class="relative">
+        <label class="sr-only" for="sidebar-model-select">Select Model</label>
+        <select id="sidebar-model-select" onchange="changeModel(this.value)" class="w-full appearance-none bg-white/85 dark:bg-arctic-elevated/85 border border-polar-border dark:border-arctic-border hover:border-teal-400/40 rounded-xl pl-3 pr-8 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-teal-400 cursor-pointer transition-colors">
+          <option value="Atlas Text">Atlas Text (Groq)</option>
+          <option value="Imagen 3.0">Imagen 3.0</option>
+        </select>
+        <i data-lucide="chevrons-up-down" class="w-3.5 h-3.5 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+      </div>
+
+      <!-- Utility Controls Row -->
+      <div class="flex items-center justify-between gap-1">
+        <!-- User Profile Pill -->
+        <button onclick="openAuthModal()" class="flex-1 flex items-center gap-2.5 p-2 rounded-xl hover:bg-white/60 dark:hover:bg-arctic-elevated/80 transition-colors text-left overflow-hidden" title="Account & Sign In">
+          <div id="user-avatar" class="w-7 h-7 rounded-full bg-gradient-to-br from-emerald-400 via-cyan-500 to-violet-600 text-white flex items-center justify-center text-xs font-semibold shrink-0 shadow-xs">
+            G
           </div>
-          <div class="tb-group">
-            <button type="button" class="icon-btn" id="topDashBtn" title="Workspace Dashboard"><span class="ic" data-i="grid"></span><span class="lbl">Dashboard</span></button>
-            <button type="button" class="icon-btn" id="exportBtn" title="Export thread as Markdown"><span class="ic" data-i="download"></span><span class="lbl">Export</span></button>
-            <button type="button" class="icon-btn" id="toggleDrawerBtn" aria-pressed="false" title="Toggle preview"><span class="ic" data-i="code"></span><span class="lbl">Preview</span></button>
+          <div class="flex flex-col overflow-hidden">
+            <span id="user-display-email" class="text-xs font-medium truncate">guest@atlas.local</span>
+            <span id="user-plan-label" class="text-[10px] text-slate-500 dark:text-slate-400 truncate">Sign in • Local Sync</span>
           </div>
-        </header>
+        </button>
 
-        <div class="scroller" id="scroller">
-          <section class="hero" id="hero">
-            <h1 id="greeting">What can I help you build?</h1>
-            <p>Start from an idea below, or type your own. Attach a file any time.</p>
-            <div class="starters">
-              <button type="button" class="starter" data-mode="research" data-prompt="Summarize the most important software engineering and AI infrastructure releases from this week.">
-                <span class="ic" data-i="compass"></span>
-                <div><b>Research briefing</b><span class="d">Search the live web and get a sourced summary.</span></div>
-              </button>
-              <button type="button" class="starter" data-mode="code" data-prompt="Build a minimal, interactive Pomodoro timer and task tracker in a single self-contained HTML file.">
-                <span class="ic" data-i="code"></span>
-                <div><b>Interactive prototype</b><span class="d">Generate a working page and preview it beside the chat.</span></div>
-              </button>
-              <button type="button" class="starter" data-mode="banana" data-prompt="Architectural minimalist concrete studio overlooking a misty pine forest at dawn, soft natural light, 35mm photography">
-                <span class="ic" data-i="image"></span>
-                <div><b>Image studio</b><span class="d">Create 16:9 visuals with Imagen 3.</span></div>
-              </button>
-              <button type="button" class="starter" id="heroUpload">
-                <span class="ic" data-i="file"></span>
-                <div><b>Review a document</b><span class="d">Attach a PDF, dataset or source file to analyze.</span></div>
-              </button>
-            </div>
-          </section>
+        <!-- Theme Toggle Button -->
+        <button onclick="toggleTheme()" class="p-2 rounded-xl text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-teal-300 hover:bg-white/60 dark:hover:bg-arctic-elevated/80 transition-colors" title="Toggle Arctic Midnight / Polar Mist">
+          <i id="theme-icon" data-lucide="sun" class="w-4 h-4"></i>
+        </button>
 
-          <div class="stream" id="stream" aria-live="polite"></div>
-          <button type="button" class="jump" id="jumpBtn" hidden aria-label="Scroll to latest"><span class="ic" data-i="arrowDown"></span></button>
+        <!-- Settings Modal Trigger -->
+        <button onclick="openSettingsModal()" class="p-2 rounded-xl text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-teal-300 hover:bg-white/60 dark:hover:bg-arctic-elevated/80 transition-colors" title="Workspace Settings">
+          <i data-lucide="settings" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ===================================================================== -->
+  <!-- 3. MAIN CHAT STAGE                                                    -->
+  <!-- ===================================================================== -->
+  <div class="flex-1 flex flex-col h-full min-w-0 relative z-10">
+
+    <!-- Clean Top Header -->
+    <header class="h-14 px-4 flex items-center justify-between border-b border-transparent shrink-0 z-20">
+      <!-- Left: Expand Sidebar Button (shown when collapsed or mobile) + Mode Pill + Active Model Dropdown -->
+      <div class="flex items-center gap-2">
+        <button id="header-expand-btn" onclick="toggleSidebar(true)" class="p-2 rounded-xl text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 hover:bg-white/60 dark:hover:bg-arctic-elevated/70 transition-colors" title="Open sidebar (Ctrl+B)">
+          <i data-lucide="panel-left" class="w-4 h-4"></i>
+        </button>
+
+        <!-- Current Mode Pill -->
+        <div class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/75 dark:bg-arctic-surface/75 frosted-glass border border-teal-500/25 text-xs font-medium shadow-2xs">
+          <span id="header-mode-dot" class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(16,185,129,0.85)]"></span>
+          <span id="header-mode-label">General</span>
         </div>
 
-        <div class="composer">
-          <div class="pop" id="modeMenu" role="menu" hidden></div>
-          <div id="attachSlot"></div>
-          <div class="box">
-            <textarea id="promptInput" rows="1" placeholder="Message Atlas — paste a URL to ask about it" aria-label="Message"></textarea>
-            <input type="file" id="fileInput" hidden accept="image/*,.pdf,.txt,.py,.js,.ts,.html,.css,.json,.md,.csv" />
-            <div class="tools">
-              <div class="tools-l">
-                <button type="button" class="tool" id="attachBtn" title="Attach a file"><span class="ic" data-i="paperclip"></span><span class="lbl">Attach</span></button>
-                <button type="button" class="tool" id="micBtn" title="Dictate"><span class="ic" data-i="mic"></span><span class="lbl">Dictate</span></button>
-                <button type="button" class="tool mode-btn" id="modeBtn" aria-haspopup="menu" aria-expanded="false">
-                  <span class="ic" id="modeIcon"></span><span id="modeBtnLabel">General</span><span class="tag" id="modeTag">Read URLs</span><span class="ic" data-i="chevronDown"></span>
-                </button>
+        <!-- Active Model Header Dropdown -->
+        <div class="relative hidden sm:block">
+          <select id="header-model-select" onchange="changeModel(this.value)" class="appearance-none bg-white/60 dark:bg-arctic-surface/60 frosted-glass hover:bg-white dark:hover:bg-arctic-elevated border border-polar-border dark:border-arctic-border rounded-full pl-3 pr-7 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 focus:outline-none focus:border-teal-400 cursor-pointer transition-colors">
+            <option value="Atlas Text">Atlas Text (Groq)</option>
+            <option value="Imagen 3.0">Imagen 3.0</option>
+          </select>
+          <i data-lucide="chevron-down" class="w-3 h-3 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+        </div>
+      </div>
+
+      <!-- Right: Preview (Canvas) / Export / Clear Actions -->
+      <div class="flex items-center gap-1.5">
+        <button id="canvas-toggle-btn" onclick="toggleCanvas()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium bg-white/75 dark:bg-arctic-surface/75 frosted-glass hover:bg-white dark:hover:bg-arctic-elevated border border-polar-border dark:border-arctic-border hover:border-teal-400/45 transition-all" title="Toggle Artifacts / Canvas Preview">
+          <i data-lucide="layout-panel-left" class="w-3.5 h-3.5 text-emerald-500 dark:text-teal-400"></i>
+          <span>Preview</span>
+        </button>
+
+        <button onclick="exportCurrentChat()" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-white/70 dark:hover:bg-arctic-elevated/70 border border-transparent hover:border-polar-border dark:hover:border-arctic-border transition-all" title="Export thread as Markdown">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i>
+          <span class="hidden md:inline">Export</span>
+        </button>
+
+        <button onclick="clearCurrentChat()" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-red-500 dark:hover:text-red-400 hover:bg-white/70 dark:hover:bg-arctic-elevated/70 border border-transparent hover:border-polar-border dark:hover:border-arctic-border transition-all" title="Clear current conversation">
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+          <span class="hidden md:inline">Clear</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- SPLIT VIEWPORT: CONVERSATION COLUMN + ARTIFACTS DRAWER -->
+    <div class="flex-1 flex min-h-0 relative overflow-hidden">
+
+      <!-- SCROLLABLE CONVERSATION & EMPTY STATE CONTAINER -->
+      <main id="chat-scroll-container" class="flex-1 flex flex-col overflow-y-auto px-4 sm:px-6 relative">
+
+        <!-- CENTERED EMPTY STATE -->
+        <div id="empty-state" class="flex-1 flex flex-col items-center justify-center max-w-[760px] w-full mx-auto py-6 transition-opacity duration-200">
+          <!-- Glowing Aurora Emblem & Editorial Greeting -->
+          <div class="text-center mb-7 flex flex-col items-center">
+            <div class="relative mb-5">
+              <div class="absolute -inset-2 rounded-3xl bg-gradient-to-r from-emerald-500 via-cyan-500 to-violet-600 opacity-30 blur-lg"></div>
+              <div class="relative w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-400 via-cyan-500 to-violet-600 flex items-center justify-center text-white shadow-xl shadow-emerald-500/20">
+                <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 2L3 19h18L12 2z"></path>
+                  <path d="M12 9l-4.5 10h9L12 9z" opacity="0.65"></path>
+                </svg>
               </div>
-              <button type="button" class="send" id="sendBtn" title="Send" aria-label="Send" disabled><span class="ic" data-i="arrowUp"></span></button>
             </div>
+
+            <h1 class="text-3xl sm:text-4xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">
+              Where should we start?
+            </h1>
+            <p class="text-sm text-slate-600 dark:text-slate-400 mt-2 max-w-md mx-auto">
+              Paste source URLs for grounded research, build interactive HTML prototypes in Canvas, or generate visuals with Imagen 3.
+            </p>
           </div>
-          <div class="fine">Atlas can make mistakes. Check important facts and review generated code.</div>
+
+          <!-- Empty State Composer Slot -->
+          <div id="empty-composer-slot" class="w-full"></div>
+
+          <!-- 4 Interactive Frosted-Glass Starter Prompt Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 w-full mt-5">
+            <button onclick="useStarterPrompt('Research', 'Create a structured briefing from the URLs I provide. Cite factual claims with links to those sources. If no URLs are included, ask me to provide sources rather than guessing.')" class="aurora-border-glow group flex items-start gap-3 p-3.5 rounded-2xl bg-white/70 dark:bg-arctic-surface/70 frosted-glass border border-polar-border dark:border-arctic-border text-left">
+              <div class="p-2 rounded-xl bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5">
+                <i data-lucide="file-search" class="w-4 h-4"></i>
+              </div>
+              <div>
+                <div class="text-xs font-semibold text-slate-800 dark:text-slate-100 group-hover:text-emerald-600 dark:group-hover:text-emerald-300 transition-colors">Research briefing</div>
+                <div class="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-1 mt-0.5">Analyze supplied URLs and cite the source pages</div>
+              </div>
+            </button>
+
+            <button onclick="useStarterPrompt('Code Studio', 'Build an interactive Aurora Focus Timer & Ambient Task Dashboard in a single HTML file with Tailwind CSS and smooth controls.')" class="aurora-border-glow group flex items-start gap-3 p-3.5 rounded-2xl bg-white/70 dark:bg-arctic-surface/70 frosted-glass border border-polar-border dark:border-arctic-border text-left">
+              <div class="p-2 rounded-xl bg-cyan-500/12 text-cyan-600 dark:text-cyan-400 shrink-0 mt-0.5">
+                <i data-lucide="code-2" class="w-4 h-4"></i>
+              </div>
+              <div>
+                <div class="text-xs font-semibold text-slate-800 dark:text-slate-100 group-hover:text-cyan-600 dark:group-hover:text-cyan-300 transition-colors">Interactive prototype</div>
+                <div class="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-1 mt-0.5">Generate live HTML/JS apps in split-screen Canvas</div>
+              </div>
+            </button>
+
+            <button onclick="useStarterPrompt('Image Studio', 'Generate a cinematic 16:9 architectural concept rendering of a minimalist glass observatory beneath vivid emerald and violet northern lights.')" class="aurora-border-glow group flex items-start gap-3 p-3.5 rounded-2xl bg-white/70 dark:bg-arctic-surface/70 frosted-glass border border-polar-border dark:border-arctic-border text-left">
+              <div class="p-2 rounded-xl bg-violet-500/12 text-violet-600 dark:text-violet-400 shrink-0 mt-0.5">
+                <i data-lucide="wand-2" class="w-4 h-4"></i>
+              </div>
+              <div>
+                <div class="text-xs font-semibold text-slate-800 dark:text-slate-100 group-hover:text-violet-600 dark:group-hover:text-violet-300 transition-colors">Image studio</div>
+                <div class="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-1 mt-0.5">Render 16:9 concept art with Imagen 3.0</div>
+              </div>
+            </button>
+
+            <button onclick="useStarterPrompt('General', 'Review a technical architecture specification: provide a structured critique covering scalability, latency bottlenecks, and security hardening.')" class="aurora-border-glow group flex items-start gap-3 p-3.5 rounded-2xl bg-white/70 dark:bg-arctic-surface/70 frosted-glass border border-polar-border dark:border-arctic-border text-left">
+              <div class="p-2 rounded-xl bg-teal-500/12 text-teal-600 dark:text-teal-400 shrink-0 mt-0.5">
+                <i data-lucide="file-check-2" class="w-4 h-4"></i>
+              </div>
+              <div>
+                <div class="text-xs font-semibold text-slate-800 dark:text-slate-100 group-hover:text-teal-600 dark:group-hover:text-teal-300 transition-colors">Review a document</div>
+                <div class="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-1 mt-0.5">Critique, refine, or summarize dropped files</div>
+              </div>
+            </button>
+          </div>
         </div>
+
+        <!-- MESSAGE THREAD (CENTERED 760PX READING COLUMN) -->
+        <div id="messages-container" class="hidden max-w-[760px] w-full mx-auto pt-4 pb-8 flex-col gap-7">
+          <!-- Messages rendered dynamically -->
+        </div>
+
       </main>
 
-      <aside class="drawer" id="drawer" aria-label="Preview">
-        <div class="drawer-head">
-          <span>Preview</span>
-          <div class="tb-group">
-            <button type="button" class="icon-btn" id="reloadPreviewBtn" title="Reload preview" aria-label="Reload preview"><span class="ic" data-i="refresh"></span></button>
-            <button type="button" class="icon-btn" id="popPreviewBtn" title="Open in new tab" aria-label="Open in new tab"><span class="ic" data-i="external"></span></button>
-            <button type="button" class="icon-btn" id="closeDrawerBtn" title="Close" aria-label="Close preview"><span class="ic" data-i="x"></span></button>
+      <!-- =================================================================== -->
+      <!-- 4. SPLIT-SCREEN ARTIFACTS / CANVAS DRAWER                           -->
+      <!-- =================================================================== -->
+      <aside id="canvas-drawer" class="canvas-transition w-0 opacity-0 pointer-events-none border-l border-polar-border dark:border-arctic-border bg-polar-surface/95 dark:bg-arctic-surface/95 frosted-glass flex flex-col shrink-0 overflow-hidden z-20 fixed lg:static inset-y-0 right-0">
+        <!-- Canvas Toolbar -->
+        <div class="h-12 px-4 border-b border-polar-border dark:border-arctic-border flex items-center justify-between bg-white/75 dark:bg-arctic-elevated/75 shrink-0">
+          <div class="flex items-center gap-2 overflow-hidden">
+            <span class="w-2 h-2 rounded-full bg-gradient-to-r from-emerald-400 to-cyan-400 shrink-0"></span>
+            <span id="canvas-title" class="text-xs font-semibold truncate">Interactive Artifact</span>
+          </div>
+
+          <div class="flex items-center gap-1.5">
+            <!-- Preview / Code Tabs -->
+            <div class="flex items-center p-0.5 rounded-lg bg-slate-200/80 dark:bg-arctic-bg border border-polar-border dark:border-arctic-border text-[11px] font-medium">
+              <button id="canvas-tab-preview" onclick="switchCanvasTab('preview')" class="px-2.5 py-1 rounded-md bg-white dark:bg-arctic-elevated shadow-2xs text-slate-900 dark:text-white transition-all">Preview</button>
+              <button id="canvas-tab-code" onclick="switchCanvasTab('code')" class="px-2.5 py-1 rounded-md text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 transition-all">Code</button>
+            </div>
+
+            <button onclick="copyCanvasCode()" class="p-1.5 rounded-lg text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-teal-300 hover:bg-slate-200/60 dark:hover:bg-arctic-elevated transition-colors" title="Copy code">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+            </button>
+
+            <button onclick="downloadCanvasHtml()" class="p-1.5 rounded-lg text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-teal-300 hover:bg-slate-200/60 dark:hover:bg-arctic-elevated transition-colors" title="Download HTML">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i>
+            </button>
+
+            <button onclick="toggleCanvas(false)" class="p-1.5 rounded-lg text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-100 hover:bg-slate-200/60 dark:hover:bg-arctic-elevated transition-colors" title="Close Canvas">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
           </div>
         </div>
-        <div class="drawer-body">
-          <div class="drawer-empty" id="drawerEmpty">HTML that Atlas writes shows up here.<br>Use Preview on any HTML code block.</div>
-          <iframe id="previewFrame" title="Preview" sandbox="allow-scripts allow-modals allow-forms" hidden></iframe>
+
+        <!-- Canvas Content Body -->
+        <div class="flex-1 relative overflow-hidden bg-white dark:bg-arctic-bg">
+          <iframe id="canvas-iframe" sandbox="allow-scripts allow-forms allow-modals" class="w-full h-full border-0 bg-white"></iframe>
+          <pre id="canvas-code-view" class="hidden w-full h-full overflow-auto p-4 text-xs font-mono text-slate-800 dark:text-slate-200 bg-polar-bg dark:bg-[#080e1c] leading-relaxed"><code></code></pre>
         </div>
       </aside>
+
     </div>
+
+    <!-- BOTTOM COMPOSER DOCK (Active Conversation Mode) -->
+    <div id="bottom-composer-dock" class="hidden px-4 sm:px-6 pb-4 pt-2 bg-gradient-to-t from-polar-bg via-polar-bg/90 to-transparent dark:from-arctic-bg dark:via-arctic-bg/90 dark:to-transparent shrink-0 z-10">
+      <div id="active-composer-slot" class="max-w-[760px] w-full mx-auto"></div>
+      <div class="text-center mt-2">
+        <span class="text-[11px] text-slate-500 dark:text-slate-400">Atlas AI may produce inaccurate info. Verify critical code and research citations.</span>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 5. FLOATING PILL COMPOSER (GEMINI-INSPIRED WITH AURORA FOCUS RING)    -->
+    <!-- ===================================================================== -->
+    <div id="composer-component" class="w-full">
+      <div id="composer-shell" class="composer-aurora-shell relative rounded-[26px] bg-white/85 dark:bg-arctic-surface/85 frosted-glass border border-polar-border dark:border-arctic-border shadow-xl shadow-slate-900/5 dark:shadow-black/45 transition-all">
+
+        <!-- Removable Attached File Chips -->
+        <div id="attachment-strip" class="hidden px-4 pt-3 pb-1 flex flex-wrap gap-2"></div>
+
+        <!-- Auto-Expanding Textarea -->
+        <div class="px-4 pt-3.5 pb-2">
+          <textarea
+            id="prompt-input"
+            rows="1"
+            placeholder="Ask Atlas AI anything, paste a URL to read it, or press / to focus..."
+            class="composer-input w-full bg-transparent text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 text-[15px] leading-relaxed focus:outline-none"
+          ></textarea>
+        </div>
+
+        <!-- Composer Toolbar -->
+        <div class="px-3 pb-2.5 pt-1 flex items-center justify-between gap-2 flex-wrap">
+
+          <!-- Left Controls: Attach, Mode, URL Reading, Dictation -->
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <input type="file" id="file-upload" multiple accept="image/*,.pdf,.txt,.md,.csv,.json,.py,.js,.ts,.html,.css" class="hidden" onchange="handleFileSelect(event)" />
+            <button type="button" onclick="document.getElementById('file-upload').click()" class="p-2 rounded-full text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-teal-300 hover:bg-slate-200/70 dark:hover:bg-arctic-elevated transition-colors" title="Attach files (+)">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+            </button>
+
+            <!-- Mode Selector Pill -->
+            <div class="relative">
+              <select id="composer-mode-select" onchange="setMode(this.value)" class="appearance-none bg-slate-100/80 dark:bg-arctic-elevated/80 hover:bg-slate-200/70 dark:hover:bg-slate-800 border border-polar-border dark:border-arctic-border rounded-full pl-3 pr-7 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 focus:outline-none cursor-pointer transition-colors">
+                <option value="General">General</option>
+                <option value="Code Studio">Code Studio</option>
+                <option value="Research">Research</option>
+                <option value="Image Studio">Image Studio</option>
+              </select>
+              <i data-lucide="chevron-down" class="w-3 h-3 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            </div>
+
+            <!-- Web Search Toggle Pill -->
+            <span id="web-search-btn" title="Paste a URL in your prompt and Atlas will read it" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border border-teal-400/40 text-teal-700 dark:text-teal-300">
+              <i data-lucide="globe" class="w-3.5 h-3.5"></i>
+              <span>Read URLs</span>
+            </span>
+
+            <!-- Voice Dictation Button -->
+            <button type="button" id="dictate-btn" onclick="toggleDictation()" class="relative p-2 rounded-full text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-teal-300 hover:bg-slate-200/70 dark:hover:bg-arctic-elevated transition-colors" title="Voice Dictation">
+              <i data-lucide="mic" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+          <!-- Right Control: Glowing Aurora Send Button -->
+          <div class="flex items-center gap-2">
+            <button type="button" id="send-btn" onclick="handleSendMessage()" class="w-9 h-9 rounded-full bg-gradient-to-tr from-emerald-500 via-cyan-400 to-violet-500 text-slate-950 hover:brightness-110 disabled:opacity-35 flex items-center justify-center transition-all shadow-md shadow-emerald-500/25" title="Send message (Enter)">
+              <i data-lucide="arrow-up" class="w-4 h-4 stroke-[2.6]"></i>
+            </button>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
   </div>
 
-  <!-- Settings -->
-  <div class="overlay" id="settingsModal" role="dialog" aria-modal="true" aria-label="Settings">
-    <div class="modal">
-      <div class="modal-head"><span>Settings</span><button type="button" class="icon-btn" id="closeSettingsBtn" aria-label="Close"><span class="ic" data-i="x"></span></button></div>
-      <div class="modal-body">
-        <div class="info"><span>Account</span><span id="modalEmail">guest@atlas.local</span></div>
-        <div class="info"><span>Language model</span><span>Gemini 3.5 Flash-Lite</span></div>
-        <div class="info"><span>Image model</span><span>Imagen 3.0</span></div>
-        <h3>Keyboard shortcuts</h3>
-        <div class="sc"><span>New thread</span><span class="keys"><kbd class="mod">Ctrl</kbd><kbd>K</kbd></span></div>
-        <div class="sc"><span>Toggle sidebar</span><span class="keys"><kbd class="mod">Ctrl</kbd><kbd>B</kbd></span></div>
-        <div class="sc"><span>Focus message box</span><span class="keys"><kbd>/</kbd></span></div>
-        <div class="sc"><span>Newline in message</span><span class="keys"><kbd>Shift</kbd><kbd>Enter</kbd></span></div>
-        <button type="button" class="btn btn-block" id="clearHistorySettingsBtn" style="margin-top:6px;">Clear all local threads</button>
-        <button type="button" class="btn btn-block danger" id="signOutBtn"><span class="ic" data-i="logout"></span>Sign out</button>
+  <!-- ===================================================================== -->
+  <!-- 6A. WORKSPACE SETTINGS MODAL                                          -->
+  <!-- ===================================================================== -->
+  <div id="settings-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/65 backdrop-blur-xs">
+    <div class="w-full max-w-md rounded-3xl bg-polar-elevated dark:bg-arctic-surface border border-polar-border dark:border-arctic-border shadow-2xl overflow-hidden">
+      <div class="px-6 py-4 border-b border-polar-border dark:border-arctic-border flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="sliders-horizontal" class="w-4 h-4 text-teal-400"></i>
+          <h2 class="text-base font-semibold">Workspace Settings</h2>
+        </div>
+        <button onclick="closeSettingsModal()" class="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-arctic-elevated">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="p-6 flex flex-col gap-5 text-sm">
+        <!-- Default Model Selection -->
+        <div>
+          <label for="settings-model-select" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Active Model</label>
+          <select id="settings-model-select" onchange="changeModel(this.value)" class="w-full bg-slate-100 dark:bg-arctic-elevated border border-polar-border dark:border-arctic-border rounded-xl px-3 py-2 text-xs font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:border-teal-400">
+            <option value="Atlas Text">Atlas Text (Groq)</option>
+            <option value="Imagen 3.0">Imagen 3.0 (Studio Image Generation)</option>
+          </select>
+        </div>
+
+        <!-- Aurora Intensity Toggle (Subtle / Vivid / Off) -->
+        <div>
+          <span class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Aurora Borealis Intensity</span>
+          <div class="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-slate-100 dark:bg-arctic-bg border border-polar-border dark:border-arctic-border text-xs font-medium">
+            <button type="button" onclick="setAuroraIntensity('subtle')" data-aurora-opt="subtle" class="aurora-opt-btn py-1.5 rounded-lg transition-all">Subtle</button>
+            <button type="button" onclick="setAuroraIntensity('vivid')" data-aurora-opt="vivid" class="aurora-opt-btn py-1.5 rounded-lg transition-all">Vivid</button>
+            <button type="button" onclick="setAuroraIntensity('off')" data-aurora-opt="off" class="aurora-opt-btn py-1.5 rounded-lg transition-all">Off</button>
+          </div>
+        </div>
+
+        <!-- Keyboard Shortcuts Cheat Sheet -->
+        <div>
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Keyboard Shortcuts</h3>
+          <div class="flex flex-col gap-1.5 text-xs bg-slate-50 dark:bg-arctic-bg/70 p-3 rounded-2xl border border-polar-border dark:border-arctic-border">
+            <div class="flex items-center justify-between py-0.5">
+              <span class="text-slate-600 dark:text-slate-300">New chat</span>
+              <kbd class="font-mono px-2 py-0.5 rounded bg-white dark:bg-arctic-elevated border border-slate-200 dark:border-slate-700">Ctrl + K</kbd>
+            </div>
+            <div class="flex items-center justify-between py-0.5">
+              <span class="text-slate-600 dark:text-slate-300">Toggle sidebar</span>
+              <kbd class="font-mono px-2 py-0.5 rounded bg-white dark:bg-arctic-elevated border border-slate-200 dark:border-slate-700">Ctrl + B</kbd>
+            </div>
+            <div class="flex items-center justify-between py-0.5">
+              <span class="text-slate-600 dark:text-slate-300">Focus prompt composer</span>
+              <kbd class="font-mono px-2 py-0.5 rounded bg-white dark:bg-arctic-elevated border border-slate-200 dark:border-slate-700">/</kbd>
+            </div>
+            <div class="flex items-center justify-between py-0.5">
+              <span class="text-slate-600 dark:text-slate-300">New line in prompt</span>
+              <kbd class="font-mono px-2 py-0.5 rounded bg-white dark:bg-arctic-elevated border border-slate-200 dark:border-slate-700">Shift + Enter</kbd>
+            </div>
+          </div>
+        </div>
+
+        <!-- Clear All Threads -->
+        <div class="pt-2 border-t border-polar-border dark:border-arctic-border">
+          <button onclick="clearAllThreads()" class="w-full flex items-center justify-between px-4 py-2.5 rounded-xl text-xs font-medium text-red-500 bg-red-500/10 hover:bg-red-500/15 transition-colors">
+            <span>Clear all saved threads</span>
+            <i data-lucide="trash-2" class="w-4 h-4"></i>
+          </button>
+        </div>
       </div>
     </div>
   </div>
 
-  <div class="drop" id="dropOverlay">Drop a file to attach it</div>
-  <div class="toast" id="toast" role="status"></div>
+  <!-- ===================================================================== -->
+  <!-- 6B. SIGN IN MODAL (GOOGLE OAUTH / EMAIL / GUEST MODE)                 -->
+  <!-- ===================================================================== -->
+  <div id="auth-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
+    <div class="w-full max-w-sm rounded-3xl bg-polar-elevated dark:bg-arctic-surface border border-polar-border dark:border-arctic-border p-7 shadow-2xl text-center relative">
+      <button onclick="closeAuthModal()" class="absolute top-4 right-4 p-1.5 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-slate-200">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
 
+      <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-400 via-cyan-500 to-violet-600 flex items-center justify-center text-white mx-auto mb-4 shadow-md shadow-emerald-500/25">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M12 2L3 19h18L12 2z"></path>
+          <path d="M12 9l-4.5 10h9L12 9z" opacity="0.65"></path>
+        </svg>
+      </div>
+      <h2 class="text-xl font-semibold tracking-tight">Workspace profile</h2>
+      <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5 mb-6">Profiles and conversations are saved in this browser only. Cloud sync and Google sign-in are not connected.</p>
+
+      <div class="flex flex-col gap-2.5">
+        <button onclick="triggerGoogleOAuth()" class="w-full flex items-center justify-center gap-2.5 py-2.5 px-4 rounded-xl bg-white dark:bg-arctic-elevated border border-polar-border dark:border-arctic-border hover:border-teal-400/50 text-xs font-medium transition-colors">
+          <svg class="w-4 h-4" viewBox="0 0 24 24">
+            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
+            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/>
+            <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/>
+            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/>
+          </svg>
+          <span>Google sign-in unavailable</span>
+        </button>
+
+        <div class="flex gap-2">
+          <input id="auth-email-input" type="email" placeholder="Local profile email" class="flex-1 px-3 py-2 rounded-xl bg-slate-100 dark:bg-arctic-bg border border-polar-border dark:border-arctic-border text-xs focus:outline-none focus:border-teal-400" />
+          <button onclick="signInWithEmail()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-400 text-slate-950 text-xs font-semibold hover:brightness-110">Save profile</button>
+        </div>
+
+        <div class="relative my-2">
+          <div class="absolute inset-0 flex items-center"><div class="w-full border-t border-polar-border dark:border-arctic-border"></div></div>
+          <div class="relative flex justify-center text-[10px] uppercase"><span class="bg-polar-elevated dark:bg-arctic-surface px-2 text-slate-400">or</span></div>
+        </div>
+
+        <button onclick="saveLocalProfile('guest@atlas.local')" class="w-full py-2.5 px-4 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-arctic-elevated transition-colors">
+          Continue locally
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODULAR APPLICATION LOGIC & FASTAPI STREAMING / JSON ADAPTER          -->
+  <!-- ===================================================================== -->
   <script>
-  (() => {
-    'use strict';
-
-    /* ---------- Icons ---------- */
-    const ICONS = {
-      logo: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.8 2.6 4.2 5.6 4.2 9s-1.4 6.4-4.2 9c-2.8-2.6-4.2-5.6-4.2-9S9.2 5.6 12 3z"/>',
-      plus: '<path d="M12 5v14M5 12h14"/>',
-      panel: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/>',
-      grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/>',
-      code: '<path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/>',
-      download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>',
-      paperclip: '<path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/>',
-      mic: '<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/>',
-      arrowUp: '<path d="M12 19V5M5 12l7-7 7 7"/>',
-      arrowDown: '<path d="M12 5v14M19 12l-7 7-7-7"/>',
-      stop: '<rect x="6" y="6" width="12" height="12" rx="2"/>',
-      x: '<path d="M18 6 6 18M6 6l12 12"/>',
-      chevronDown: '<path d="m6 9 6 6 6-6"/>',
-      sliders: '<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 16V3M1 14h6M9 8h6M17 16h6"/>',
-      search: '<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
-      image: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/>',
-      file: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/>',
-      pen: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
-      compass: '<circle cx="12" cy="12" r="10"/><path d="m16.2 7.8-2.1 6.3-6.3 2.1 2.1-6.3z"/>',
-      spark: '<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/>',
-      copy: '<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
-      check: '<path d="M20 6 9 17l-5-5"/>',
-      refresh: '<path d="M3 12a9 9 0 0 1 15.5-6.3L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.3L3 16"/><path d="M3 21v-5h5"/>',
-      external: '<path d="M15 3h6v6M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
-      trash: '<path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/>',
-      mail: '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/>',
-      logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
-      play: '<path d="m6 4 14 8-14 8z"/>'
+    // -----------------------------------------------------------------------
+    // 1. PERSISTENT STATE
+    // -----------------------------------------------------------------------
+    const STORAGE_KEYS = {
+      THREADS: 'atlas_aurora_threads_v1',
+      ACTIVE_ID: 'atlas_aurora_active_id_v1',
+      THEME: 'atlas_aurora_theme_v1',
+      AURORA: 'atlas_aurora_intensity_v1',
+      USER: 'atlas_aurora_user_v1',
+      MODEL: 'atlas_aurora_model_v1'
     };
-    const svg = (n, style = '') => `<svg class="icon" ${style ? `style="${style}"` : ''} viewBox="0 0 24 24" aria-hidden="true">${ICONS[n] || ''}</svg>`;
-    const hydrateIcons = (root = document) => root.querySelectorAll('[data-i]').forEach(el => { el.innerHTML = svg(el.dataset.i); });
-    hydrateIcons();
+    const MAX_ATTACHMENT_BYTES = 8 * 1024 * 1024;
+    const MAX_TOTAL_ATTACHMENT_BYTES = 12 * 1024 * 1024;
+    const MAX_ATTACHMENT_COUNT = 5;
 
-    /* ---------- Elements ---------- */
-    const $ = id => document.getElementById(id);
-    const authOverlay = $('authOverlay'), dashboardOverlay = $('dashboardOverlay'), app = $('app'), main = $('main');
-    const scroller = $('scroller'), hero = $('hero'), stream = $('stream'), jumpBtn = $('jumpBtn');
-    const promptInput = $('promptInput'), sendBtn = $('sendBtn'), fileInput = $('fileInput'), attachSlot = $('attachSlot');
-    const modeBtn = $('modeBtn'), modeMenu = $('modeMenu'), micBtn = $('micBtn'), statusDot = $('statusDot');
-    const drawer = $('drawer'), previewFrame = $('previewFrame'), drawerEmpty = $('drawerEmpty');
-    const sidebar = $('sidebar'), scrim = $('scrim');
-
-    const isMac = /Mac|iPhone|iPad/.test(navigator.platform);
-    const modKey = isMac ? '⌘' : 'Ctrl';
-    $('newKbd').textContent = `${modKey} K`;
-    document.querySelectorAll('kbd.mod').forEach(k => k.textContent = modKey);
-
-    /* ---------- State ---------- */
-    const MODES = {
-      decision: { label: 'General & strategy', short: 'General',  icon: 'spark',   desc: 'Reasoning, planning and everyday questions.', tag: 'Read URLs' },
-      code:     { label: 'Code & architecture', short: 'Code',     icon: 'code',    desc: 'Write, review and design software.',           tag: 'Read URLs' },
-      research: { label: 'Web research',        short: 'Research', icon: 'compass', desc: 'Analyze supplied URLs with cited sources.',    tag: 'Read URLs' },
-      banana:   { label: 'Image generation',    short: 'Image',    icon: 'image',   desc: 'Create pictures with Imagen 3.',               tag: 'Imagen 3' },
-      writer:   { label: 'Editorial writing',   short: 'Writing',  icon: 'pen',     desc: 'Drafts, edits and tone.',                      tag: 'Read URLs' }
-    };
-    let mode = 'decision';
-    let sessionId = Date.now().toString();
-    let history = [];
-    let attached = null;
-    let busy = false;
-    let abortCtl = null;
-    let stick = true;
-    let previewHTML = '';
-    let user = null;
-    let googleReady = false;
-
-    const SEND_HTML = `<span class="ic">${svg('arrowUp')}</span>`;
-    const STOP_HTML = `<span class="ic">${svg('stop')}</span>`;
-    const MAX_FILE = 12 * 1024 * 1024;
-
-    /* ---------- Utilities ---------- */
-    const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-    const store = {
-      get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
-      set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
-      del(k) { try { localStorage.removeItem(k); } catch {} }
-    };
-    let toastTimer;
-    function toast(msg) {
-      const t = $('toast'); t.textContent = msg; t.classList.add('show');
-      clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
-    }
-    const isMobile = () => window.matchMedia('(max-width: 860px)').matches;
-
-    DOMPurify.addHook('afterSanitizeAttributes', node => {
-      if (node.tagName === 'A') { node.setAttribute('target', '_blank'); node.setAttribute('rel', 'noopener noreferrer'); }
-    });
-    marked.setOptions({ breaks: true, gfm: true });
-    const renderMd = text => DOMPurify.sanitize(marked.parse(text));
-
-    /* ---------- Auth & Post-Auth Dashboard ---------- */
-    function decodeJwt(token) {
-      const b64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
-      return JSON.parse(decodeURIComponent(escape(atob(b64))));
-    }
-
-    function openDashboard() {
-      if (!user) return;
-      const sessions = Object.values(getSessions()).sort((a, b) => b.updatedAt - a.updatedAt);
-      $('dashGreeting').textContent = `Welcome back, ${user.name.split(/\s+/)[0]}`;
-      $('dashEmail').textContent = user.email;
-      $('dashRoleBadge').textContent = user.role;
-      $('dashThreadCount').textContent = sessions.length;
-
-      const dav = $('dashAvatar');
-      dav.textContent = '';
-      if (user.picture) {
-        const img = new Image(); img.alt = ''; img.referrerPolicy = 'no-referrer'; img.src = user.picture;
-        dav.appendChild(img);
-      } else {
-        dav.textContent = (user.name || 'U').charAt(0).toUpperCase();
-      }
-
-      const recentList = $('dashRecentList');
-      recentList.innerHTML = '';
-      if (!sessions.length) {
-        recentList.innerHTML = `<div style="font-size:12.5px;color:var(--text-3);padding:12px 4px;">No saved threads yet. Pick a mode on the left or open the workspace to start.</div>`;
-      } else {
-        sessions.slice(0, 3).forEach(s => {
-          const item = document.createElement('div');
-          item.className = 'dash-recent-item';
-          const mins = Math.max(1, Math.round((Date.now() - s.updatedAt) / 60000));
-          const age = mins < 60 ? `${mins}m ago` : mins < 1440 ? `${Math.round(mins / 60)}h ago` : `${Math.round(mins / 1440)}d ago`;
-          item.innerHTML = `<span class="dash-recent-title">${esc(s.title)}</span><span class="dash-recent-time">${age}</span>`;
-          item.onclick = () => {
-            dashboardOverlay.hidden = true;
-            loadSession(s.id);
-          };
-          recentList.appendChild(item);
-        });
-      }
-      dashboardOverlay.hidden = false;
-    }
-
-    function closeDashboard(focusInput = true) {
-      dashboardOverlay.hidden = true;
-      if (focusInput && !isMobile()) promptInput.focus();
-    }
-
-    function loginAs(name, email, role, picture = null, showDash = true) {
-      user = { name, email, role, picture };
-      store.set('atlas_user', user);
-      $('userName').textContent = name;
-      $('userRole').textContent = role;
-      $('modalEmail').textContent = email;
-      const av = $('userAvatar');
-      av.textContent = '';
-      if (picture) { const img = new Image(); img.alt = ''; img.referrerPolicy = 'no-referrer'; img.src = picture; av.appendChild(img); }
-      else av.textContent = (name || 'U').charAt(0).toUpperCase();
-
-      setGreeting();
-      authOverlay.hidden = true;
-      app.hidden = false;
-      if (isMobile()) sidebar.classList.add('collapsed');
-      renderHistory();
-
-      if (showDash) openDashboard();
-      else promptInput.focus();
-    }
-
-    function setGreeting() {
-      const h = new Date().getHours();
-      const p = h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
-      const first = user && user.role !== 'Guest session' && user.name ? user.name.split(/\s+/)[0] : '';
-      $('greeting').textContent = first ? `${p}, ${first}. What can I help you build?` : `${p}. What can I help you build?`;
-    }
-
-    $('guestAuthBtn').onclick = () => loginAs('Guest', 'guest@atlas.local', 'Guest session', null, true);
-
-    $('emailAuthBtn').onclick = () => {
-      $('emailAuthBtn').hidden = true;
-      $('emailForm').hidden = false;
-      $('emailInput').focus();
+    const state = {
+      threads: [],
+      activeThreadId: null,
+      mode: 'General',
+      model: 'Atlas Text',
+      attachments: [],
+      nextAttachmentId: 1,
+      isSidebarOpen: window.innerWidth >= 1024,
+      isCanvasOpen: false,
+      canvasCode: '',
+      canvasTitle: 'Interactive Artifact',
+      isGenerating: false,
+      userEmail: 'guest@atlas.local',
+      auroraIntensity: 'vivid',
+      recognition: null,
+      isDictating: false
     };
 
-    function submitEmail() {
-      const input = $('emailInput'), v = input.value.trim();
-      const customName = $('emailNameInput').value.trim();
-      const ok = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
-      input.classList.toggle('invalid', !ok);
-      $('emailError').hidden = ok;
-      if (!ok) return;
-      loginAs(customName || v.split('@')[0], v, 'Email account', null, true);
-    }
-    $('emailContinueBtn').onclick = submitEmail;
-    $('emailInput').addEventListener('keydown', e => { if (e.key === 'Enter') submitEmail(); });
-    $('signOutBtn').onclick = () => { store.del('atlas_user'); location.reload(); };
+    const DEFAULT_ARTIFACT_HTML = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <script src="https://cdn.tailwindcss.com"><\/script>
+</head>
+<body class="bg-[#060b14] text-slate-100 flex items-center justify-center min-h-screen p-6 font-sans">
+  <div class="max-w-md w-full rounded-3xl bg-[#0b1221] border border-teal-500/25 p-7 shadow-2xl shadow-emerald-500/10">
+    <div class="flex items-center justify-between mb-4">
+      <span class="text-xs font-semibold uppercase tracking-wider text-teal-400">Atlas Artifacts Canvas</span>
+      <span class="px-2.5 py-0.5 text-[11px] rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/25">Live Sandbox</span>
+    </div>
+    <h2 class="text-xl font-semibold mb-2">Interactive UI & Code Preview</h2>
+    <p class="text-sm text-slate-400 leading-relaxed mb-5">
+      Any HTML/CSS/JS prototype generated by Atlas AI opens here automatically for live interaction and inspection.
+    </p>
+    <button onclick="this.innerText = 'Aurora Pulse Active ✨'; this.classList.add('from-violet-500', 'to-cyan-400')" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 via-cyan-400 to-teal-400 text-slate-950 text-sm font-semibold transition">
+      Trigger Interactive Test
+    </button>
+  </div>
+</body>
+</html>`;
 
-    /* Google Sign-In Initialization + Fallback Handler */
-    $('googleFallbackBtn').onclick = () => {
-      if (googleReady && window.google?.accounts?.id) {
-        google.accounts.id.prompt();
-      } else {
-        toast('Google OAuth client ID not configured on server — starting Google demo session.');
-        loginAs('Atlas Member', 'member@gmail.com', 'Google session', null, true);
-      }
-    };
-
-    async function initGoogle() {
-      let cfg;
-      try { cfg = await (await fetch('/config')).json(); } catch { return; }
-      if (!cfg || !cfg.google_client_id) return;
-      let tries = 0;
-      const attempt = () => {
-        if (window.google && google.accounts && google.accounts.id) {
-          google.accounts.id.initialize({
-            client_id: cfg.google_client_id,
-            callback: r => {
-              try {
-                const p = decodeJwt(r.credential);
-                loginAs(p.name || p.email, p.email, 'Google account', p.picture, true);
-              } catch {
-                toast('Google sign-in failed. Try again.');
-              }
-            }
-          });
-          const slot = $('googleSlot');
-          slot.hidden = false;
-          $('googleFallbackBtn').hidden = true;
-          googleReady = true;
-          google.accounts.id.renderButton(slot, {
-            theme: 'filled_black',
-            size: 'large',
-            width: 328,
-            text: 'continue_with',
-            shape: 'rectangular'
-          });
-        } else if (tries++ < 40) setTimeout(attempt, 150);
-      };
-      attempt();
-    }
-
-    /* Dashboard Controls */
-    $('enterWorkspaceBtn').onclick = () => closeDashboard(true);
-    $('dashNewThreadBtn').onclick = () => { newSession(); closeDashboard(true); };
-    $('dashSwitchAccountBtn').onclick = () => { store.del('atlas_user'); location.reload(); };
-    $('openDashBtn').onclick = openDashboard;
-    $('topDashBtn').onclick = openDashboard;
-    document.querySelectorAll('[data-dash-mode]').forEach(btn => {
-      btn.onclick = () => {
-        setMode(btn.dataset.dashMode);
-        newSession();
-        closeDashboard(true);
-      };
+    // -----------------------------------------------------------------------
+    // 2. INITIALIZATION & EVENT WIRING
+    // -----------------------------------------------------------------------
+    document.addEventListener('DOMContentLoaded', () => {
+      loadPersistedState();
+      applyTheme(localStorage.getItem(STORAGE_KEYS.THEME) || 'dark');
+      setAuroraIntensity(localStorage.getItem(STORAGE_KEYS.AURORA) || 'vivid');
+      setMode('General');
+      changeModel(state.model);
+      renderThreadList();
+      renderActiveConversation();
+      updateSidebarVisibility();
+      setupComposerEvents();
+      setupGlobalDragAndDrop();
+      setupKeyboardShortcuts();
+      initSpeechRecognition();
+      lucide.createIcons();
     });
 
-    /* ---------- Sidebar / History ---------- */
-    const getSessions = () => store.get('atlas_sessions', {});
+    function loadPersistedState() {
+      try {
+        const rawThreads = localStorage.getItem(STORAGE_KEYS.THREADS);
+        state.threads = rawThreads ? JSON.parse(rawThreads) : [];
+        state.activeThreadId = localStorage.getItem(STORAGE_KEYS.ACTIVE_ID) || null;
+        if (state.activeThreadId && !state.threads.some(t => t.id === state.activeThreadId)) {
+          state.activeThreadId = null;
+        }
+        const savedUser = localStorage.getItem(STORAGE_KEYS.USER);
+        if (savedUser) {
+          state.userEmail = savedUser;
+          updateUserUI();
+        }
+        const savedModel = localStorage.getItem(STORAGE_KEYS.MODEL);
+        if (savedModel) {
+          state.model = savedModel;
+        }
+      } catch (e) {
+        console.warn('Could not restore persisted workspace state:', e);
+      }
+    }
 
-    function saveSession() {
-      if (!history.length) return;
-      const all = getSessions();
-      const first = history[0].text || 'New thread';
-      all[sessionId] = {
-        id: sessionId,
-        title: all[sessionId]?.title || (first.length > 36 ? first.slice(0, 36).trimEnd() + '…' : first),
-        updatedAt: Date.now(),
-        history: history.map(m => ({ ...m, file_data: null }))
+    function saveThreads() {
+      localStorage.setItem(STORAGE_KEYS.THREADS, JSON.stringify(state.threads));
+      if (state.activeThreadId) {
+        localStorage.setItem(STORAGE_KEYS.ACTIVE_ID, state.activeThreadId);
+      } else {
+        localStorage.removeItem(STORAGE_KEYS.ACTIVE_ID);
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // 3. TOAST NOTIFICATIONS (REPLACES ALERT / CONFIRM)
+    // -----------------------------------------------------------------------
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const style = type === 'error'
+        ? 'bg-red-600 text-white'
+        : 'bg-arctic-surface/95 dark:bg-slate-100/95 text-white dark:text-slate-950 border border-teal-400/35 frosted-glass';
+      toast.className = `${style} px-4 py-2 rounded-full text-xs font-medium shadow-lg transition-all duration-300 opacity-100`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.classList.add('opacity-0', '-translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 2600);
+    }
+
+    // -----------------------------------------------------------------------
+    // 4. THEME, AURORA INTENSITY, SIDEBAR & MODE CONTROLS
+    // -----------------------------------------------------------------------
+    function applyTheme(theme) {
+      const html = document.documentElement;
+      const icon = document.getElementById('theme-icon');
+      if (theme === 'dark') {
+        html.classList.add('dark');
+        icon.setAttribute('data-lucide', 'sun');
+      } else {
+        html.classList.remove('dark');
+        icon.setAttribute('data-lucide', 'moon');
+      }
+      localStorage.setItem(STORAGE_KEYS.THEME, theme);
+      lucide.createIcons();
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.contains('dark');
+      applyTheme(isDark ? 'light' : 'dark');
+    }
+
+    function setAuroraIntensity(level) {
+      state.auroraIntensity = level;
+      document.body.setAttribute('data-aurora', level);
+      localStorage.setItem(STORAGE_KEYS.AURORA, level);
+
+      document.querySelectorAll('.aurora-opt-btn').forEach(btn => {
+        const active = btn.getAttribute('data-aurora-opt') === level;
+        btn.classList.toggle('bg-white', active);
+        btn.classList.toggle('dark:bg-arctic-elevated', active);
+        btn.classList.toggle('text-emerald-600', active);
+        btn.classList.toggle('dark:text-teal-300', active);
+        btn.classList.toggle('shadow-2xs', active);
+        btn.classList.toggle('text-slate-500', !active);
+      });
+    }
+
+    function toggleSidebar(forceState) {
+      state.isSidebarOpen = typeof forceState === 'boolean' ? forceState : !state.isSidebarOpen;
+      updateSidebarVisibility();
+    }
+
+    function updateSidebarVisibility() {
+      const sidebar = document.getElementById('sidebar');
+      const backdrop = document.getElementById('mobile-backdrop');
+      const expandBtn = document.getElementById('header-expand-btn');
+      const isMobile = window.innerWidth < 1024;
+
+      if (state.isSidebarOpen) {
+        sidebar.classList.remove('-translate-x-full', 'w-0', 'border-r-0');
+        sidebar.classList.add('translate-x-0', 'w-[272px]');
+        if (isMobile) {
+          backdrop.classList.remove('hidden');
+          expandBtn.classList.remove('hidden');
+        } else {
+          backdrop.classList.add('hidden');
+          expandBtn.classList.add('hidden');
+        }
+      } else {
+        backdrop.classList.add('hidden');
+        expandBtn.classList.remove('hidden');
+        if (isMobile) {
+          sidebar.classList.add('-translate-x-full');
+          sidebar.classList.remove('translate-x-0');
+        } else {
+          sidebar.classList.remove('w-[272px]');
+          sidebar.classList.add('w-0', 'border-r-0');
+        }
+      }
+    }
+
+    window.addEventListener('resize', updateSidebarVisibility);
+
+    function setMode(mode) {
+      state.mode = mode;
+      state.model = mode === 'Image Studio' ? 'Imagen 3.0' : 'Atlas Text';
+      document.getElementById('header-mode-label').textContent = mode;
+      document.getElementById('composer-mode-select').value = mode;
+      localStorage.setItem(STORAGE_KEYS.MODEL, state.model);
+      document.getElementById('sidebar-model-select').value = state.model;
+      document.getElementById('header-model-select').value = state.model;
+      document.getElementById('settings-model-select').value = state.model;
+
+      const dot = document.getElementById('header-mode-dot');
+      const dotStyles = {
+        'General': 'bg-emerald-400 shadow-[0_0_8px_rgba(16,185,129,0.85)]',
+        'Code Studio': 'bg-cyan-400 shadow-[0_0_8px_rgba(6,182,212,0.85)]',
+        'Research': 'bg-teal-400 shadow-[0_0_8px_rgba(20,184,166,0.85)]',
+        'Image Studio': 'bg-violet-400 shadow-[0_0_8px_rgba(139,92,246,0.85)]'
       };
-      store.set('atlas_sessions', all);
-      renderHistory();
+      dot.className = `w-2 h-2 rounded-full ${dotStyles[mode] || dotStyles['General']}`;
+
+      document.querySelectorAll('.sidebar-mode-btn').forEach(btn => {
+        const isMatch = btn.getAttribute('data-sidebar-mode') === mode;
+        btn.classList.toggle('bg-white/85', isMatch);
+        btn.classList.toggle('dark:bg-arctic-elevated/90', isMatch);
+        btn.classList.toggle('shadow-2xs', isMatch);
+      });
+
     }
 
-    function groupLabel(ts) {
-      const d = new Date(); d.setHours(0, 0, 0, 0);
-      const day = 86400000;
-      if (ts >= d.getTime()) return 'Today';
-      if (ts >= d.getTime() - day) return 'Yesterday';
-      if (ts >= d.getTime() - 7 * day) return 'Previous 7 days';
-      return 'Older';
+    function changeModel(modelName) {
+      if (modelName === 'Imagen 3.0') {
+        setMode('Image Studio');
+      } else if (state.mode === 'Image Studio') {
+        setMode('General');
+      } else {
+        state.model = 'Atlas Text';
+        localStorage.setItem(STORAGE_KEYS.MODEL, state.model);
+        document.getElementById('sidebar-model-select').value = state.model;
+        document.getElementById('header-model-select').value = state.model;
+        document.getElementById('settings-model-select').value = state.model;
+      }
     }
 
-    function renderHistory() {
-      const list = $('historyList');
-      const q = $('searchInput').value.trim().toLowerCase();
-      const items = Object.values(getSessions())
-        .filter(s => !q || s.title.toLowerCase().includes(q))
-        .sort((a, b) => b.updatedAt - a.updatedAt);
-      list.innerHTML = '';
-      if (!items.length) {
-        const e = document.createElement('div');
-        e.className = 'history-empty';
-        e.textContent = q ? 'No threads match your search.' : 'Your threads will appear here.';
-        list.appendChild(e);
+    // -----------------------------------------------------------------------
+    // 5. THREAD MANAGEMENT & CONVERSATION RENDERING
+    // -----------------------------------------------------------------------
+    function getActiveThread() {
+      return state.threads.find(t => t.id === state.activeThreadId) || null;
+    }
+
+    function startNewChat() {
+      state.activeThreadId = null;
+      state.attachments = [];
+      renderAttachmentChips();
+      saveThreads();
+      renderThreadList();
+      renderActiveConversation();
+      if (window.innerWidth < 1024) toggleSidebar(false);
+      setTimeout(() => document.getElementById('prompt-input').focus(), 50);
+    }
+
+    function clearCurrentChat() {
+      const thread = getActiveThread();
+      if (!thread) {
+        document.getElementById('prompt-input').value = '';
+        state.attachments = [];
+        renderAttachmentChips();
+        showToast('Composer cleared');
         return;
       }
-      let last = '';
-      items.forEach(s => {
-        const g = groupLabel(s.updatedAt);
-        if (g !== last) { const h = document.createElement('div'); h.className = 'history-group'; h.textContent = g; list.appendChild(h); last = g; }
-        const row = document.createElement('div');
-        row.className = 'history-item' + (s.id === sessionId ? ' active' : '');
-        row.tabIndex = 0;
-        row.title = 'Double-click to rename';
-        row.innerHTML = `<span class="history-title">${esc(s.title)}</span><button type="button" class="row-btn" title="Delete thread" aria-label="Delete thread">${svg('trash', 'width:13px;height:13px')}</button>`;
-        row.onclick = e => {
-          if (e.target.closest('.row-btn')) { deleteSession(s.id); return; }
-          if (e.target.tagName === 'INPUT') return;
-          loadSession(s.id);
-          if (isMobile()) closeSidebar();
-        };
-        row.onkeydown = e => { if (e.key === 'Enter' && e.target === row) loadSession(s.id); };
-        row.ondblclick = e => { if (!e.target.closest('.row-btn')) startRename(row, s); };
-        list.appendChild(row);
-      });
+      thread.messages = [];
+      saveThreads();
+      renderActiveConversation();
+      showToast('Conversation cleared');
     }
 
-    function startRename(row, s) {
-      const title = row.querySelector('.history-title');
-      const input = document.createElement('input');
-      input.value = s.title; input.maxLength = 80; input.setAttribute('aria-label', 'Thread name');
-      title.replaceWith(input); input.focus(); input.select();
-      let done = false;
-      const commit = save => {
-        if (done) return; done = true;
-        const v = input.value.trim();
-        if (save && v) { const all = getSessions(); if (all[s.id]) { all[s.id].title = v; store.set('atlas_sessions', all); } }
-        renderHistory();
+    function selectThread(id) {
+      state.activeThreadId = id;
+      saveThreads();
+      renderThreadList();
+      renderActiveConversation();
+      if (window.innerWidth < 1024) toggleSidebar(false);
+    }
+
+    function deleteThread(event, id) {
+      event.stopPropagation();
+      state.threads = state.threads.filter(t => t.id !== id);
+      if (state.activeThreadId === id) {
+        state.activeThreadId = null;
+      }
+      saveThreads();
+      renderThreadList();
+      renderActiveConversation();
+      showToast('Conversation deleted');
+    }
+
+    function renderThreadList() {
+      const list = document.getElementById('thread-list');
+      if (state.threads.length === 0) {
+        list.innerHTML = `<div class="px-2.5 py-6 text-center text-xs text-slate-400 dark:text-slate-500">No saved threads yet</div>`;
+        return;
+      }
+
+      const startOfToday = new Date();
+      startOfToday.setHours(0, 0, 0, 0);
+      const todayMs = startOfToday.getTime();
+
+      const todayThreads = state.threads.filter(t => (t.updatedAt || 0) >= todayMs);
+      const previousThreads = state.threads.filter(t => (t.updatedAt || 0) < todayMs);
+
+      const renderGroup = (label, items) => {
+        if (items.length === 0) return '';
+        return `
+          <div>
+            <div class="px-2.5 pb-1 text-[11px] font-medium uppercase tracking-wider text-slate-400 dark:text-slate-500">${label}</div>
+            <div class="flex flex-col gap-0.5">
+              ${items.map(thread => {
+                const isActive = thread.id === state.activeThreadId;
+                return `
+                  <div onclick="selectThread('${thread.id}')" class="group flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl text-xs cursor-pointer transition-all ${isActive ? 'bg-white/90 dark:bg-arctic-elevated/95 frosted-glass border border-teal-500/30 font-medium text-slate-900 dark:text-white shadow-2xs' : 'text-slate-600 dark:text-slate-400 hover:bg-white/55 dark:hover:bg-arctic-elevated/60 border border-transparent'}">
+                    <span class="truncate">${escapeHtml(thread.title)}</span>
+                    <button onclick="deleteThread(event, '${thread.id}')" class="opacity-0 group-hover:opacity-100 p-1 rounded-md hover:bg-slate-200/70 dark:hover:bg-slate-700 text-slate-400 hover:text-red-400 transition-opacity" title="Delete thread">
+                      <i data-lucide="trash-2" class="w-3 h-3"></i>
+                    </button>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
       };
-      input.onblur = () => commit(true);
-      input.onkeydown = e => { if (e.key === 'Enter') commit(true); if (e.key === 'Escape') commit(false); e.stopPropagation(); };
+
+      list.innerHTML = renderGroup('Today', todayThreads) + renderGroup('Previous', previousThreads);
+      lucide.createIcons();
     }
 
-    function deleteSession(id) {
-      const all = getSessions(); delete all[id]; store.set('atlas_sessions', all);
-      if (id === sessionId) newSession(); else renderHistory();
-    }
+    function renderActiveConversation() {
+      const thread = getActiveThread();
+      const emptyState = document.getElementById('empty-state');
+      const messagesContainer = document.getElementById('messages-container');
+      const bottomDock = document.getElementById('bottom-composer-dock');
+      const composer = document.getElementById('composer-component');
+      const emptySlot = document.getElementById('empty-composer-slot');
+      const activeSlot = document.getElementById('active-composer-slot');
 
-    function loadSession(id) {
-      const s = getSessions()[id];
-      if (!s) return;
-      if (busy && abortCtl) abortCtl.abort();
-      sessionId = id; history = s.history;
-      stream.innerHTML = '';
-      showChat(true);
-      history.forEach((m, i) => {
-        if (m.role === 'user') addUser(m.text, m.file_name);
-        else {
-          const ui = addAssistant(false);
-          ui.md.innerHTML = renderMd(m.text || '');
-          enhance(ui.md);
-          if (m.image) addImage(ui.media, m.image);
-          actions(ui, m.text || '', i === history.length - 1);
+      if (!thread || thread.messages.length === 0) {
+        emptyState.classList.remove('hidden');
+        messagesContainer.classList.add('hidden');
+        messagesContainer.classList.remove('flex');
+        bottomDock.classList.add('hidden');
+        if (!emptySlot.contains(composer)) {
+          emptySlot.appendChild(composer);
         }
-      });
-      renderHistory();
-      scrollEnd(true);
-    }
+      } else {
+        emptyState.classList.add('hidden');
+        messagesContainer.classList.remove('hidden');
+        messagesContainer.classList.add('flex');
+        bottomDock.classList.remove('hidden');
+        if (!activeSlot.contains(composer)) {
+          activeSlot.appendChild(composer);
+        }
 
-    function newSession() {
-      if (busy && abortCtl) abortCtl.abort();
-      sessionId = Date.now().toString(); history = [];
-      stream.innerHTML = '';
-      showChat(false);
-      closeDrawer();
-      clearAttachment();
-      renderHistory();
-      promptInput.focus();
-    }
-
-    function showChat(on) {
-      hero.style.display = on ? 'none' : '';
-      stream.style.display = on ? 'flex' : 'none';
-      main.classList.toggle('is-empty', !on);
-    }
-
-    $('newChatBtn').onclick = () => { newSession(); if (isMobile()) closeSidebar(); };
-    $('searchInput').addEventListener('input', renderHistory);
-
-    function closeSidebar() { sidebar.classList.add('collapsed'); scrim.classList.remove('show'); }
-    function toggleSidebar() {
-      const collapsed = sidebar.classList.toggle('collapsed');
-      scrim.classList.toggle('show', !collapsed && isMobile());
-    }
-    $('toggleSidebarBtn').onclick = toggleSidebar;
-    $('closeSidebarBtn').onclick = closeSidebar;
-    scrim.onclick = closeSidebar;
-
-    /* ---------- Mode menu ---------- */
-    function buildModeMenu() {
-      modeMenu.innerHTML = '';
-      Object.entries(MODES).forEach(([key, m]) => {
-        const b = document.createElement('button');
-        b.type = 'button'; b.setAttribute('role', 'menuitemradio'); b.setAttribute('aria-checked', String(key === mode));
-        b.innerHTML = `<span class="ic">${svg(m.icon)}</span><span><b>${m.label}</b><small>${m.desc}</small></span><span class="ic tick">${svg('check')}</span>`;
-        b.onclick = () => { setMode(key); closeModeMenu(); promptInput.focus(); };
-        modeMenu.appendChild(b);
-      });
-    }
-    function setMode(key) {
-      if (!MODES[key]) return;
-      mode = key;
-      const m = MODES[key];
-      $('modeLabel').textContent = m.label;
-      $('modeBtnLabel').textContent = m.short;
-      $('modeTag').textContent = m.tag;
-      $('modeIcon').innerHTML = svg(m.icon);
-      buildModeMenu();
-    }
-    function openModeMenu() { modeMenu.hidden = false; modeBtn.setAttribute('aria-expanded', 'true'); }
-    function closeModeMenu() { modeMenu.hidden = true; modeBtn.setAttribute('aria-expanded', 'false'); }
-    modeBtn.onclick = e => { e.stopPropagation(); modeMenu.hidden ? openModeMenu() : closeModeMenu(); };
-    document.addEventListener('click', e => { if (!modeMenu.hidden && !modeMenu.contains(e.target)) closeModeMenu(); });
-
-    /* ---------- Starters ---------- */
-    document.querySelectorAll('.starter').forEach(card => {
-      card.onclick = () => {
-        if (card.id === 'heroUpload') { fileInput.click(); return; }
-        if (card.dataset.mode) setMode(card.dataset.mode);
-        promptInput.value = card.dataset.prompt;
-        autosize(); updateSend(); promptInput.focus();
-      };
-    });
-
-    /* ---------- Composer ---------- */
-    function autosize() {
-      promptInput.style.height = 'auto';
-      promptInput.style.height = Math.min(promptInput.scrollHeight, 200) + 'px';
-    }
-    function updateSend() {
-      if (busy) { sendBtn.disabled = false; return; }
-      sendBtn.disabled = !promptInput.value.trim() && !attached;
-    }
-    promptInput.addEventListener('input', () => { autosize(); updateSend(); });
-    promptInput.addEventListener('keydown', e => {
-      if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); handleSend(); }
-    });
-    sendBtn.onclick = handleSend;
-
-    function setBusy(on) {
-      busy = on;
-      statusDot.classList.toggle('busy', on);
-      sendBtn.classList.toggle('stop', on);
-      sendBtn.innerHTML = on ? STOP_HTML : SEND_HTML;
-      sendBtn.title = on ? 'Stop generating' : 'Send';
-      sendBtn.setAttribute('aria-label', sendBtn.title);
-      updateSend();
-    }
-
-    /* Files */
-    $('attachBtn').onclick = () => fileInput.click();
-    fileInput.onchange = e => processFile(e.target.files[0]);
-    function processFile(file) {
-      if (!file) return;
-      if (file.size > MAX_FILE) { toast(`${file.name} is larger than 12 MB. Choose a smaller file.`); fileInput.value = ''; return; }
-      const reader = new FileReader();
-      reader.onload = e => {
-        const url = e.target.result;
-        attached = {
-          name: file.name, mimeType: file.type || 'text/plain', base64Data: String(url).split(',')[1],
-          previewUrl: file.type.startsWith('image/') ? url : null
-        };
-        renderAttachment(); updateSend(); promptInput.focus();
-      };
-      reader.onerror = () => toast('Could not read that file.');
-      reader.readAsDataURL(file);
-      fileInput.value = '';
-    }
-    function renderAttachment() {
-      attachSlot.innerHTML = '';
-      if (!attached) return;
-      const chip = document.createElement('div');
-      chip.className = 'chip';
-      if (attached.previewUrl) { const i = new Image(); i.alt = ''; i.src = attached.previewUrl; chip.appendChild(i); }
-      else chip.insertAdjacentHTML('beforeend', svg('file'));
-      const n = document.createElement('span'); n.textContent = attached.name; chip.appendChild(n);
-      const x = document.createElement('button'); x.type = 'button'; x.setAttribute('aria-label', 'Remove attachment'); x.innerHTML = svg('x', 'width:12px;height:12px');
-      x.onclick = clearAttachment; chip.appendChild(x);
-      attachSlot.appendChild(chip);
-    }
-    function clearAttachment() { attached = null; attachSlot.innerHTML = ''; updateSend(); }
-
-    let dragDepth = 0;
-    const dropOv = $('dropOverlay');
-    window.addEventListener('dragenter', e => { if (e.dataTransfer?.types?.includes('Files')) { dragDepth++; dropOv.classList.add('show'); } });
-    window.addEventListener('dragleave', () => { dragDepth = Math.max(0, dragDepth - 1); if (!dragDepth) dropOv.classList.remove('show'); });
-    window.addEventListener('dragover', e => e.preventDefault());
-    window.addEventListener('drop', e => {
-      e.preventDefault(); dragDepth = 0; dropOv.classList.remove('show');
-      if (e.dataTransfer?.files?.[0] && !app.hidden) processFile(e.dataTransfer.files[0]);
-    });
-    promptInput.addEventListener('paste', e => {
-      const f = [...(e.clipboardData?.files || [])][0];
-      if (f) { e.preventDefault(); processFile(f); }
-    });
-
-    /* Dictation */
-    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (SR) {
-      const rec = new SR();
-      rec.lang = navigator.language || 'en-US';
-      micBtn.onclick = () => {
-        if (micBtn.classList.contains('recording')) { rec.stop(); return; }
-        try { rec.start(); micBtn.classList.add('recording'); } catch {}
-      };
-      rec.onresult = e => {
-        const t = e.results[0][0].transcript;
-        promptInput.value += (promptInput.value && !/\s$/.test(promptInput.value) ? ' ' : '') + t;
-        autosize(); updateSend();
-      };
-      rec.onend = () => micBtn.classList.remove('recording');
-      rec.onerror = ev => { micBtn.classList.remove('recording'); if (ev.error === 'not-allowed') toast('Microphone access is blocked. Allow it in your browser settings.'); };
-    } else micBtn.hidden = true;
-
-    /* ---------- Scrolling ---------- */
-    const nearBottom = () => scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight < 140;
-    scroller.addEventListener('scroll', () => {
-      stick = nearBottom();
-      jumpBtn.hidden = stick || stream.style.display !== 'flex';
-    });
-    function scrollEnd(force = false) {
-      if (force || stick) { scroller.scrollTop = scroller.scrollHeight; stick = true; jumpBtn.hidden = true; }
-    }
-    jumpBtn.onclick = () => { scroller.scrollTo({ top: scroller.scrollHeight, behavior: 'smooth' }); };
-
-    /* ---------- Message rendering ---------- */
-    function addUser(text, fileName) {
-      const row = document.createElement('div');
-      row.className = 'row user';
-      const b = document.createElement('div'); b.className = 'bubble';
-      if (fileName) { const a = document.createElement('div'); a.className = 'attached'; a.innerHTML = svg('paperclip', 'width:12px;height:12px'); a.append(fileName); b.appendChild(a); }
-      b.append(text);
-      row.appendChild(b);
-      stream.appendChild(row);
-    }
-
-    function addAssistant(streaming) {
-      const row = document.createElement('div');
-      row.className = 'row assistant' + (streaming ? ' streaming' : '');
-      row.innerHTML = `
-        <div class="a-head"><div class="a-badge">${svg('logo')}</div><span>Atlas</span><span class="stats"></span></div>
-        <div class="a-body"><div class="md"></div><div class="media"></div></div>
-        <div class="a-actions" hidden></div>`;
-      stream.appendChild(row);
-      return { row, md: row.querySelector('.md'), media: row.querySelector('.media'), stats: row.querySelector('.stats'), acts: row.querySelector('.a-actions') };
-    }
-
-    function actions(ui, fullText, isLast) {
-      ui.acts.hidden = false;
-      ui.acts.innerHTML = '';
-      const copy = document.createElement('button');
-      copy.type = 'button'; copy.className = 'act'; copy.innerHTML = `${svg('copy', 'width:13px;height:13px')}<span>Copy</span>`;
-      copy.onclick = async () => {
-        try { await navigator.clipboard.writeText(fullText); } catch { toast('Copy failed.'); return; }
-        copy.querySelector('span').textContent = 'Copied'; setTimeout(() => copy.querySelector('span').textContent = 'Copy', 1600);
-      };
-      ui.acts.appendChild(copy);
-      if (isLast) {
-        const re = document.createElement('button');
-        re.type = 'button'; re.className = 'act'; re.dataset.regen = '1';
-        re.innerHTML = `${svg('refresh', 'width:13px;height:13px')}<span>Regenerate</span>`;
-        re.onclick = regenerate;
-        ui.acts.appendChild(re);
+        messagesContainer.innerHTML = thread.messages.map((msg, idx) => renderMessageHTML(msg, idx)).join('');
+        enhanceCodeBlocks();
+        lucide.createIcons();
+        scrollToBottom();
       }
     }
 
-    function addImage(container, b64) {
-      const url = `data:image/png;base64,${b64}`;
-      const box = document.createElement('div'); box.className = 'art-box';
-      const img = new Image(); img.alt = 'Generated image'; img.src = url;
-      const foot = document.createElement('div'); foot.className = 'art-foot';
-      foot.innerHTML = `<span>Imagen 3</span>`;
-      const a = document.createElement('a'); a.href = url; a.download = `atlas-${Date.now()}.png`; a.innerHTML = `${svg('download', 'width:12px;height:12px')}Download PNG`;
-      foot.appendChild(a); box.append(img, foot);
-      container.appendChild(box);
-    }
+    function renderMessageHTML(msg, idx) {
+      if (msg.role === 'user') {
+        const attachmentsHTML = (msg.attachments && msg.attachments.length > 0)
+          ? `<div class="flex flex-wrap justify-end gap-1.5 mb-1.5">
+              ${msg.attachments.map(f => `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/80 dark:bg-arctic-elevated/80 frosted-glass border border-polar-border dark:border-arctic-border text-[11px] font-medium"><i data-lucide="file-text" class="w-3 h-3 text-teal-400"></i>${escapeHtml(f)}</span>`).join('')}
+            </div>`
+          : '';
 
-    function enhance(root) {
-      root.querySelectorAll('table').forEach(t => {
-        if (t.parentElement.classList.contains('table-wrap')) return;
-        const w = document.createElement('div'); w.className = 'table-wrap';
-        t.parentNode.insertBefore(w, t); w.appendChild(t);
-      });
-      root.querySelectorAll('pre').forEach(pre => {
-        if (pre.parentElement.classList.contains('code-box')) return;
-        const code = pre.querySelector('code');
-        if (code) { try { hljs.highlightElement(code); } catch {} }
-        const cls = [...(code?.classList || [])].find(c => c.startsWith('language-'));
-        const lang = cls ? cls.replace('language-', '') : 'text';
-        const raw = pre.innerText;
+        return `
+          <div class="flex flex-col items-end">
+            ${attachmentsHTML}
+            <div class="max-w-[85%] sm:max-w-[75%] px-4 py-3 rounded-3xl rounded-br-md bg-white/80 dark:bg-arctic-elevated/75 frosted-glass border border-teal-500/25 text-[15px] leading-relaxed text-slate-900 dark:text-slate-100 shadow-xs whitespace-pre-wrap">${escapeHtml(msg.content)}</div>
+          </div>
+        `;
+      } else {
+        const renderedMarkdown = DOMPurify.sanitize(marked.parse(msg.content || ''));
+        const safeImageUrl = typeof msg.imageUrl === 'string' &&
+          /^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/i.test(msg.imageUrl)
+          ? msg.imageUrl
+          : '';
+        const imageHTML = safeImageUrl
+          ? `<div class="my-3.5 rounded-2xl overflow-hidden border border-teal-500/25 aspect-video max-w-xl bg-arctic-elevated shadow-xl shadow-emerald-950/20 relative group/img">
+              <img src="${safeImageUrl}" alt="Imagen 3 generated visual" class="w-full h-full object-cover" />
+              <div class="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-full bg-arctic-bg/80 frosted-glass border border-teal-400/30 text-[10px] font-medium text-teal-300">
+                Imagen 3.0 • 16:9
+              </div>
+            </div>`
+          : '';
 
-        const box = document.createElement('div'); box.className = 'code-box';
-        const head = document.createElement('div'); head.className = 'code-head';
-        const name = document.createElement('span'); name.textContent = lang;
-        const acts = document.createElement('div'); acts.className = 'code-actions';
-        head.append(name, acts);
-
-        const t = raw.trim().toLowerCase();
-        if (['html', 'xml', 'svg'].includes(lang.toLowerCase()) || t.startsWith('<!doctype') || t.startsWith('<html')) {
-          const p = document.createElement('button'); p.type = 'button'; p.className = 'code-btn';
-          p.innerHTML = `${svg('play', 'width:11px;height:11px')}Preview`;
-          p.onclick = () => openPreview(raw);
-          acts.appendChild(p);
-        }
-        const c = document.createElement('button'); c.type = 'button'; c.className = 'code-btn';
-        c.innerHTML = `${svg('copy', 'width:12px;height:12px')}<span>Copy</span>`;
-        c.onclick = async () => {
-          try { await navigator.clipboard.writeText(raw); } catch { toast('Copy failed.'); return; }
-          c.querySelector('span').textContent = 'Copied'; setTimeout(() => c.querySelector('span').textContent = 'Copy', 1600);
-        };
-        acts.appendChild(c);
-        pre.parentNode.insertBefore(box, pre); box.append(head, pre);
-      });
-    }
-
-    /* ---------- Preview drawer ---------- */
-    function openPreview(html) {
-      previewHTML = html;
-      previewFrame.srcdoc = html;
-      previewFrame.hidden = false; drawerEmpty.hidden = true;
-      openDrawer();
-    }
-    function openDrawer() { drawer.classList.add('open'); $('toggleDrawerBtn').setAttribute('aria-pressed', 'true'); }
-    function closeDrawer() { drawer.classList.remove('open'); $('toggleDrawerBtn').setAttribute('aria-pressed', 'false'); }
-    $('toggleDrawerBtn').onclick = () => drawer.classList.contains('open') ? closeDrawer() : openDrawer();
-    $('closeDrawerBtn').onclick = closeDrawer;
-    $('reloadPreviewBtn').onclick = () => { if (previewHTML) previewFrame.srcdoc = previewHTML; };
-    $('popPreviewBtn').onclick = () => {
-      if (!previewHTML) { toast('Nothing to open yet.'); return; }
-      const url = URL.createObjectURL(new Blob([previewHTML], { type: 'text/html' }));
-      window.open(url, '_blank', 'noopener');
-      setTimeout(() => URL.revokeObjectURL(url), 60000);
-    };
-
-    /* ---------- Export ---------- */
-    $('exportBtn').onclick = () => {
-      if (!history.length) { toast('Nothing to export yet. Start a thread first.'); return; }
-      let md = '# Atlas export\n\n';
-      history.forEach(m => { md += `### ${m.role === 'user' ? 'You' : 'Atlas'}\n\n${m.text}\n\n---\n\n`; });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([md], { type: 'text/markdown' }));
-      a.download = `atlas-${sessionId}.md`; a.click();
-      setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-    };
-
-    /* ---------- Chat ---------- */
-    async function handleSend() {
-      if (busy) { abortCtl && abortCtl.abort(); return; }
-      const text = promptInput.value.trim();
-      if (!text && !attached) return;
-
-      showChat(true);
-      const file = attached;
-      const prompt = text || `Analyze ${file.name}`;
-
-      addUser(prompt, file?.name);
-      history.push({
-        role: 'user', text: prompt, persona: mode,
-        file_name: file?.name || null, mime_type: file?.mimeType || null, file_data: file?.base64Data || null
-      });
-
-      promptInput.value = ''; autosize();
-      clearAttachment();
-      scrollEnd(true);
-      await run();
-    }
-
-    function regenerate() {
-      if (busy || history.length < 2) return;
-      if (history[history.length - 1].role === 'model') {
-        history.pop();
-        stream.lastElementChild?.remove();
+        return `
+          <div class="flex items-start gap-3.5 group">
+            <!-- Aurora-Glowing Atlas Icon -->
+            <div class="w-7 h-7 rounded-xl bg-gradient-to-br from-emerald-400 via-cyan-500 to-violet-600 flex items-center justify-center text-white shrink-0 mt-0.5 shadow-md shadow-emerald-500/20">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+                <path d="M12 2L3 19h18L12 2z"></path>
+              </svg>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-2 mb-1">
+                <span class="text-xs font-semibold text-slate-800 dark:text-slate-100">Atlas</span>
+                <span class="text-[11px] font-medium text-emerald-600 dark:text-teal-400">${msg.model || state.model}</span>
+              </div>
+              <div class="prose-atlas text-slate-800 dark:text-slate-200">${renderedMarkdown}</div>
+              ${imageHTML}
+              <!-- Copy / Regenerate Actions -->
+              <div class="flex items-center gap-1.5 mt-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                <button onclick="copyMessageText(${idx})" class="px-2 py-1 rounded-lg text-slate-400 hover:text-slate-800 dark:hover:text-teal-300 hover:bg-white/60 dark:hover:bg-arctic-elevated text-[11px] flex items-center gap-1 transition-colors" title="Copy response">
+                  <i data-lucide="copy" class="w-3 h-3"></i>
+                  <span>Copy</span>
+                </button>
+                <button onclick="regenerateResponse(${idx})" class="px-2 py-1 rounded-lg text-slate-400 hover:text-slate-800 dark:hover:text-teal-300 hover:bg-white/60 dark:hover:bg-arctic-elevated text-[11px] flex items-center gap-1 transition-colors" title="Regenerate response">
+                  <i data-lucide="refresh-cw" class="w-3 h-3"></i>
+                  <span>Regenerate</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
       }
-      run();
     }
 
-    async function run() {
-      setBusy(true);
-      abortCtl = new AbortController();
-      stream.querySelectorAll('[data-regen]').forEach(b => b.remove());
+    function enhanceCodeBlocks() {
+      const container = document.getElementById('messages-container');
+      container.querySelectorAll('pre').forEach((pre, index) => {
+        if (pre.parentElement.classList.contains('code-wrapper')) return;
 
-      const ui = addAssistant(true);
-      ui.md.innerHTML = '<div class="thinking" aria-label="Atlas is thinking"><i></i><i></i><i></i></div>';
-      scrollEnd(true);
+        const codeEl = pre.querySelector('code');
+        const rawCode = codeEl ? codeEl.innerText : pre.innerText;
+        const langClass = codeEl ? Array.from(codeEl.classList).find(c => c.startsWith('language-')) : '';
+        const lang = langClass ? langClass.replace('language-', '') : 'code';
+        const isPreviewable = ['html', 'xml', 'svg'].includes(lang.toLowerCase()) || rawCode.trim().startsWith('<!DOCTYPE html') || rawCode.trim().startsWith('<html');
 
-      let full = '', image = null, raf = 0, firstToken = null, failed = null;
-      const t0 = performance.now();
-      const paint = () => { raf = 0; ui.md.innerHTML = renderMd(full); enhance(ui.md); scrollEnd(); };
+        const wrapper = document.createElement('div');
+        wrapper.className = 'code-wrapper my-4 rounded-2xl overflow-hidden border border-slate-800 bg-[#080e1c] text-slate-200 shadow-lg';
+
+        const header = document.createElement('div');
+        header.className = 'px-4 py-2 bg-[#0d162b] border-b border-slate-800/90 flex items-center justify-between text-xs';
+        header.innerHTML = `
+          <span class="font-mono text-[11px] uppercase tracking-wider text-teal-400">${escapeHtml(lang)}</span>
+          <div class="flex items-center gap-2">
+            ${isPreviewable ? `
+              <button type="button" class="preview-code-btn flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/15 text-teal-300 hover:bg-gradient-to-r hover:from-emerald-500 hover:to-cyan-400 hover:text-slate-950 font-medium transition-all">
+                <i data-lucide="play" class="w-3 h-3"></i>
+                <span>Preview</span>
+              </button>
+            ` : ''}
+            <button type="button" class="copy-code-btn flex items-center gap-1 px-2 py-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors">
+              <i data-lucide="copy" class="w-3 h-3"></i>
+              <span>Copy</span>
+            </button>
+          </div>
+        `;
+
+        pre.className = 'p-4 overflow-x-auto text-xs font-mono leading-relaxed text-slate-200 m-0';
+        pre.parentNode.insertBefore(wrapper, pre);
+        wrapper.appendChild(header);
+        wrapper.appendChild(pre);
+
+        header.querySelector('.copy-code-btn').addEventListener('click', () => {
+          copyTextFallback(rawCode);
+          showToast('Code copied to clipboard');
+        });
+
+        const previewBtn = header.querySelector('.preview-code-btn');
+        if (previewBtn) {
+          previewBtn.addEventListener('click', () => {
+            openArtifactInCanvas(rawCode, `Artifact #${index + 1} (${lang.toUpperCase()})`);
+          });
+        }
+      });
+    }
+
+    function scrollToBottom() {
+      const container = document.getElementById('chat-scroll-container');
+      container.scrollTop = container.scrollHeight;
+    }
+
+    // -----------------------------------------------------------------------
+    // 6. COMPOSER, DRAG-AND-DROP ATTACHMENTS & DICTATION
+    // -----------------------------------------------------------------------
+    function setupComposerEvents() {
+      const textarea = document.getElementById('prompt-input');
+      textarea.addEventListener('input', () => {
+        textarea.style.height = 'auto';
+        textarea.style.height = Math.min(textarea.scrollHeight, 200) + 'px';
+      });
+
+      textarea.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          handleSendMessage();
+        }
+      });
+    }
+
+    function setupGlobalDragAndDrop() {
+      const overlay = document.getElementById('global-drop-overlay');
+      let dragCounter = 0;
+
+      window.addEventListener('dragenter', (e) => {
+        e.preventDefault();
+        dragCounter++;
+        overlay.classList.remove('hidden');
+        overlay.classList.add('flex');
+      });
+
+      window.addEventListener('dragleave', (e) => {
+        e.preventDefault();
+        dragCounter--;
+        if (dragCounter <= 0) {
+          dragCounter = 0;
+          overlay.classList.add('hidden');
+          overlay.classList.remove('flex');
+        }
+      });
+
+      window.addEventListener('dragover', (e) => e.preventDefault());
+
+      window.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dragCounter = 0;
+        overlay.classList.add('hidden');
+        overlay.classList.remove('flex');
+        if (e.dataTransfer && e.dataTransfer.files.length > 0) {
+          addFiles(Array.from(e.dataTransfer.files));
+        }
+      });
+    }
+
+    function handleFileSelect(event) {
+      if (event.target.files.length > 0) {
+        addFiles(Array.from(event.target.files));
+        event.target.value = '';
+      }
+    }
+
+    function addFiles(files) {
+      let added = 0;
+      for (const file of files) {
+        const duplicate = state.attachments.some(item =>
+          item.name === file.name && item.file.size === file.size &&
+          item.file.lastModified === file.lastModified
+        );
+        if (duplicate) continue;
+
+        const mimeType = getUploadMimeType(file);
+        if (!mimeType) {
+          showToast(`Unsupported file type: ${file.name}`, 'error');
+          continue;
+        }
+        if (file.size > MAX_ATTACHMENT_BYTES) {
+          showToast(`${file.name} exceeds the 8 MB per-file limit.`, 'error');
+          continue;
+        }
+        const totalBytes = state.attachments.reduce(
+          (total, item) => total + item.file.size, 0
+        );
+        if (state.attachments.length >= MAX_ATTACHMENT_COUNT ||
+            totalBytes + file.size > MAX_TOTAL_ATTACHMENT_BYTES) {
+          showToast('Attachments are limited to 5 files and 12 MB total.', 'error');
+          break;
+        }
+        state.attachments.push({
+          id: state.nextAttachmentId++,
+          name: file.name,
+          file,
+          mimeType
+        });
+        added++;
+      }
+      renderAttachmentChips();
+      if (added) showToast(`Attached ${added} file${added > 1 ? 's' : ''}`);
+    }
+
+    function getUploadMimeType(file) {
+      if (file.type.startsWith('image/') || file.type === 'application/pdf' ||
+          file.type.startsWith('text/') || file.type === 'application/json' ||
+          file.type === 'text/csv') {
+        return file.type;
+      }
+      const extension = file.name.toLowerCase().match(/\.[^.]+$/)?.[0];
+      const textTypes = {
+        '.csv': 'text/csv',
+        '.css': 'text/plain',
+        '.html': 'text/plain',
+        '.js': 'text/plain',
+        '.json': 'application/json',
+        '.md': 'text/plain',
+        '.pdf': 'application/pdf',
+        '.gif': 'image/gif',
+        '.jpeg': 'image/jpeg',
+        '.jpg': 'image/jpeg',
+        '.png': 'image/png',
+        '.py': 'text/plain',
+        '.ts': 'text/plain',
+        '.txt': 'text/plain',
+        '.webp': 'image/webp'
+      };
+      return textTypes[extension] || '';
+    }
+
+    function removeAttachment(id) {
+      state.attachments = state.attachments.filter(item => item.id !== id);
+      renderAttachmentChips();
+    }
+
+    function renderAttachmentChips() {
+      const strip = document.getElementById('attachment-strip');
+      if (state.attachments.length === 0) {
+        strip.classList.add('hidden');
+        strip.innerHTML = '';
+        return;
+      }
+      strip.classList.remove('hidden');
+      strip.innerHTML = state.attachments.map(({ id, name }) => `
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-slate-100 dark:bg-arctic-elevated border border-teal-500/25 text-xs font-medium text-slate-700 dark:text-slate-200">
+          <i data-lucide="file-text" class="w-3.5 h-3.5 text-teal-400"></i>
+          <span class="max-w-[160px] truncate">${escapeHtml(name)}</span>
+          <button type="button" onclick="removeAttachment(${id})" class="text-slate-400 hover:text-red-400">
+            <i data-lucide="x" class="w-3 h-3"></i>
+          </button>
+        </span>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    function initSpeechRecognition() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) return;
+
+      const recognition = new SpeechRecognition();
+      recognition.continuous = false;
+      recognition.interimResults = true;
+      recognition.lang = 'en-US';
+
+      recognition.onstart = () => {
+        state.isDictating = true;
+        document.getElementById('dictate-btn').classList.add('dictate-pulse', 'text-red-500');
+      };
+
+      recognition.onresult = (event) => {
+        const transcript = Array.from(event.results).map(r => r[0].transcript).join('');
+        const input = document.getElementById('prompt-input');
+        input.value = transcript;
+        input.dispatchEvent(new Event('input'));
+      };
+
+      recognition.onerror = () => stopDictation();
+      recognition.onend = () => stopDictation();
+      state.recognition = recognition;
+    }
+
+    function toggleDictation() {
+      if (!state.recognition) {
+        showToast('Voice dictation is not supported in this browser.', 'error');
+        return;
+      }
+      if (state.isDictating) {
+        state.recognition.stop();
+      } else {
+        state.recognition.start();
+        showToast('Listening...');
+      }
+    }
+
+    function stopDictation() {
+      state.isDictating = false;
+      document.getElementById('dictate-btn').classList.remove('dictate-pulse', 'text-red-500');
+    }
+
+    // -----------------------------------------------------------------------
+    // 7. SEND MESSAGE, REGENERATE & FASTAPI / STREAMING ADAPTER
+    // -----------------------------------------------------------------------
+    function useStarterPrompt(mode, promptText) {
+      setMode(mode);
+      const input = document.getElementById('prompt-input');
+      input.value = promptText;
+      input.dispatchEvent(new Event('input'));
+      handleSendMessage();
+    }
+
+    async function handleSendMessage(overrideText = null) {
+      if (state.isGenerating) return;
+      const input = document.getElementById('prompt-input');
+      const text = overrideText !== null ? overrideText : input.value.trim();
+      if (!text && state.attachments.length === 0) return;
+      if (state.mode === 'Image Studio' && state.attachments.length) {
+        showToast('Remove attachments or switch out of Image Studio before sending.', 'error');
+        return;
+      }
+
+      let thread = getActiveThread();
+      if (!thread) {
+        thread = {
+          id: 'thread_' + Date.now(),
+          title: text.slice(0, 42) || 'Attached files',
+          messages: [],
+          updatedAt: Date.now()
+        };
+        state.threads.unshift(thread);
+        state.activeThreadId = thread.id;
+      }
+
+      const currentAttachments = [...state.attachments];
+      thread.messages.push({
+        role: 'user',
+        content: text || '(Sent attachments)',
+        mode: state.mode,
+        attachments: currentAttachments.map(item => item.name),
+        timestamp: Date.now()
+      });
+      thread.updatedAt = Date.now();
+
+      if (overrideText === null) {
+        input.value = '';
+        input.style.height = 'auto';
+        state.attachments = [];
+        renderAttachmentChips();
+      }
+      saveThreads();
+      renderThreadList();
+      renderActiveConversation();
+
+      await executeAssistantTurn(thread, text, currentAttachments);
+    }
+
+    async function regenerateResponse(assistantMsgIndex) {
+      if (state.isGenerating) return;
+      const thread = getActiveThread();
+      if (!thread || assistantMsgIndex < 1) return;
+
+      const precedingUserMsg = thread.messages[assistantMsgIndex - 1];
+      if (!precedingUserMsg || precedingUserMsg.role !== 'user') return;
+      if (precedingUserMsg.attachments && precedingUserMsg.attachments.length) {
+        showToast('Reattach the original files before regenerating this response.', 'error');
+        return;
+      }
+
+      thread.messages = thread.messages.slice(0, assistantMsgIndex);
+      saveThreads();
+      renderActiveConversation();
+      await executeAssistantTurn(
+        thread,
+        precedingUserMsg.content,
+        [],
+        precedingUserMsg.mode || state.mode
+      );
+    }
+
+    async function executeAssistantTurn(thread, promptText, attachments, mode = state.mode) {
+      state.isGenerating = true;
+      document.getElementById('send-btn').disabled = true;
+      document.getElementById('composer-shell').classList.add('is-streaming');
+
+      const messagesContainer = document.getElementById('messages-container');
+      const thinkingEl = document.createElement('div');
+      thinkingEl.id = 'thinking-indicator';
+      thinkingEl.className = 'flex items-center gap-3 text-xs text-slate-400 py-2';
+      thinkingEl.innerHTML = `
+        <div class="w-6 h-6 rounded-lg bg-gradient-to-br from-emerald-500/25 via-cyan-500/25 to-violet-500/25 text-teal-400 flex items-center justify-center animate-pulse">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+        </div>
+        <span>Atlas is synthesizing (${mode === 'Image Studio' ? 'Imagen 3.0' : 'Atlas Text'})...</span>
+      `;
+      const liveOutput = document.createElement('div');
+      liveOutput.className = 'prose-atlas text-slate-800 dark:text-slate-200 w-full';
+      thinkingEl.appendChild(liveOutput);
+      messagesContainer.appendChild(thinkingEl);
+      lucide.createIcons();
+      scrollToBottom();
 
       try {
-        const res = await fetch('/chat', {
-          method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ history }), signal: abortCtl.signal
+        const responsePayload = await callAtlasBackend({
+          message: promptText,
+          mode,
+          model: state.model,
+          attachments,
+          history: thread.messages.slice(0, -1),
+          onUpdate: (reply, imageUrl) => {
+            const status = thinkingEl.querySelector('span');
+            if (status) status.hidden = Boolean(reply || imageUrl);
+            if (reply) {
+              liveOutput.innerHTML = DOMPurify.sanitize(marked.parse(reply));
+            }
+            if (imageUrl && !liveOutput.querySelector('img')) {
+              const image = document.createElement('img');
+              image.src = imageUrl;
+              image.alt = 'Imagen 3 generated visual';
+              image.className = 'my-3.5 rounded-2xl max-w-full border border-teal-500/25';
+              liveOutput.appendChild(image);
+            }
+            scrollToBottom();
+          }
         });
-        if (!res.ok) throw new Error(`The server responded with ${res.status}. Check that it is running, then try again.`);
-        if (!res.body) throw new Error('The server returned an empty response.');
 
-        const reader = res.body.getReader();
-        const dec = new TextDecoder();
-        let buf = '';
-        const handle = line => {
-          if (!line.startsWith('data:')) return;
-          const raw = line.slice(5).trim();
-          if (!raw || raw === '[DONE]') return;
-          let p; try { p = JSON.parse(raw); } catch { return; }
-          if (p.error) throw new Error(typeof p.error === 'string' ? p.error : 'The model returned an error.');
-          if (p.text) { if (firstToken === null) firstToken = performance.now(); full += p.text; if (!raf) raf = requestAnimationFrame(paint); }
-          if (p.image) { image = p.image; if (firstToken === null) { firstToken = performance.now(); ui.md.innerHTML = ''; } addImage(ui.media, p.image); scrollEnd(); }
-        };
-        for (;;) {
-          const { done, value } = await reader.read();
-          if (done) break;
-          buf += dec.decode(value, { stream: true });
-          const lines = buf.split('\n'); buf = lines.pop();
-          lines.forEach(handle);
+        thinkingEl.remove();
+
+        thread.messages.push({
+          role: 'assistant',
+          content: responsePayload.reply,
+          imageUrl: responsePayload.imageUrl || null,
+          model: mode === 'Image Studio' ? 'Imagen 3.0' : 'Atlas Text',
+          timestamp: Date.now()
+        });
+        thread.updatedAt = Date.now();
+
+        const htmlMatch = responsePayload.reply.match(/```html\n([\s\S]*?)```/i);
+        if (htmlMatch && htmlMatch[1]) {
+          openArtifactInCanvas(htmlMatch[1].trim(), 'Live Prototype');
         }
-        buf += dec.decode(); if (buf) buf.split('\n').forEach(handle);
       } catch (err) {
-        if (err.name === 'AbortError') full += (full ? '\n\n' : '') + '*Stopped.*';
-        else failed = err.message || 'Something went wrong.';
+        thinkingEl.remove();
+        thread.messages.push({
+          role: 'assistant',
+          content: `**Request failed:** ${err.message || 'The server could not complete the request.'}`,
+          model: mode === 'Image Studio' ? 'Imagen 3.0' : 'Atlas Text',
+          timestamp: Date.now()
+        });
       } finally {
-        if (raf) cancelAnimationFrame(raf);
-        ui.row.classList.remove('streaming');
-        const lastUser = history[history.length - 1];
-        if (lastUser) lastUser.file_data = null;
-
-        if (full) { ui.md.innerHTML = renderMd(full); enhance(ui.md); }
-        else if (!image) ui.md.innerHTML = '';
-
-        if (failed) {
-          const box = document.createElement('div'); box.className = 'error-box';
-          const msg = document.createElement('span'); msg.textContent = failed;
-          const retry = document.createElement('button'); retry.type = 'button'; retry.className = 'btn';
-          retry.textContent = 'Try again';
-          retry.onclick = () => { ui.row.remove(); run(); };
-          box.append(msg, retry);
-          ui.md.appendChild(box);
-        }
-
-        if (full || image) {
-          history.push({ role: 'model', text: full, image });
-          saveSession();
-          const secs = ((performance.now() - t0) / 1000).toFixed(1);
-          ui.stats.textContent = `${secs}s`;
-          actions(ui, full, true);
-
-          const m = full.match(/```html\n([\s\S]*?)```/i);
-          if (m && mode === 'code') openPreview(m[1]);
-        } else if (!failed) {
-          ui.row.remove();
-        }
-        setBusy(false);
-        abortCtl = null;
-        scrollEnd();
-        if (!isMobile()) promptInput.focus();
+        state.isGenerating = false;
+        document.getElementById('send-btn').disabled = false;
+        document.getElementById('composer-shell').classList.remove('is-streaming');
+        saveThreads();
+        renderActiveConversation();
       }
     }
 
-    /* ---------- Modals & shortcuts ---------- */
-    const settings = $('settingsModal');
-    $('openSettingsBtn').onclick = () => settings.classList.add('open');
-    $('closeSettingsBtn').onclick = () => settings.classList.remove('open');
-    settings.addEventListener('click', e => { if (e.target === settings) settings.classList.remove('open'); });
-    $('clearHistorySettingsBtn').onclick = () => {
-      store.del('atlas_sessions');
-      settings.classList.remove('open');
-      newSession();
-      toast('All saved threads cleared.');
-    };
+    function personaForMode(mode) {
+      return {
+        'General': 'decision',
+        'Code Studio': 'code',
+        'Research': 'research',
+        'Image Studio': 'banana'
+      }[mode] || 'writer';
+    }
 
-    document.addEventListener('keydown', e => {
-      const mod = e.metaKey || e.ctrlKey;
-      if (e.key === 'Escape') {
-        if (!dashboardOverlay.hidden) closeDashboard(true);
-        else if (settings.classList.contains('open')) settings.classList.remove('open');
-        else if (!modeMenu.hidden) closeModeMenu();
-        else if (drawer.classList.contains('open')) closeDrawer();
-        else if (isMobile() && !sidebar.classList.contains('collapsed')) closeSidebar();
+    function fileAsBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error(`Could not read ${file.name}.`));
+        reader.onload = () => {
+          const dataUrl = reader.result;
+          if (typeof dataUrl !== 'string' || !dataUrl.includes(',')) {
+            reject(new Error(`Could not encode ${file.name}.`));
+            return;
+          }
+          resolve(dataUrl.slice(dataUrl.indexOf(',') + 1));
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function compactGeneratedImage(dataUrl) {
+      return new Promise(resolve => {
+        const image = new Image();
+        image.onerror = () => resolve(dataUrl);
+        image.onload = () => {
+          const scale = Math.min(1, 1280 / image.naturalWidth, 1280 / image.naturalHeight);
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+          canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+          const context = canvas.getContext('2d');
+          if (!context) {
+            resolve(dataUrl);
+            return;
+          }
+          context.fillStyle = '#fff';
+          context.fillRect(0, 0, canvas.width, canvas.height);
+          context.drawImage(image, 0, 0, canvas.width, canvas.height);
+          try {
+            resolve(canvas.toDataURL('image/webp', 0.82));
+          } catch {
+            resolve(dataUrl);
+          }
+        };
+        image.src = dataUrl;
+      });
+    }
+
+    async function callAtlasBackend(payload) {
+      const history = payload.history.map(message => ({
+        role: message.role === 'assistant' || message.role === 'model' ? 'model' : 'user',
+        text: message.content || '',
+        persona: 'decision'
+      }));
+      const currentMessage = {
+        role: 'user',
+        text: payload.message || 'Please analyze the attached file(s).',
+        persona: personaForMode(payload.mode)
+      };
+
+      if (payload.attachments.length) {
+        for (const attachment of payload.attachments) {
+          history.push({
+            ...currentMessage,
+            file_name: attachment.name,
+            mime_type: attachment.mimeType,
+            file_data: await fileAsBase64(attachment.file)
+          });
+        }
+      } else {
+        history.push(currentMessage);
+      }
+
+      const res = await fetch('/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ history })
+      });
+      if (!res.ok) {
+        throw new Error(`The server responded with ${res.status}.`);
+      }
+      if (!res.body) {
+        throw new Error('The server returned an empty response.');
+      }
+
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = '';
+      let reply = '';
+      let imageUrl = null;
+      const handleLine = line => {
+        if (!line.startsWith('data:')) return;
+        const raw = line.slice(5).trim();
+        if (!raw || raw === '[DONE]') return;
+        let event;
+        try {
+          event = JSON.parse(raw);
+        } catch {
+          throw new Error('The server returned an invalid streaming response.');
+        }
+        if (event.error) throw new Error(event.error);
+        if (event.text) {
+          reply += event.text;
+          payload.onUpdate(reply, imageUrl);
+        }
+        if (event.image) {
+          imageUrl = `data:image/png;base64,${event.image}`;
+          payload.onUpdate(reply, imageUrl);
+        }
+      };
+
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split('\n');
+        buffer = lines.pop();
+        lines.forEach(handleLine);
+      }
+      buffer += decoder.decode();
+      if (buffer) buffer.split('\n').forEach(handleLine);
+      if (!reply && !imageUrl) {
+        throw new Error('The server finished without returning a response.');
+      }
+      if (imageUrl) imageUrl = await compactGeneratedImage(imageUrl);
+      return { reply, imageUrl };
+    }
+
+    // -----------------------------------------------------------------------
+    // 8. SPLIT-SCREEN ARTIFACTS / CANVAS DRAWER
+    // -----------------------------------------------------------------------
+    function toggleCanvas(forceOpen) {
+      state.isCanvasOpen = typeof forceOpen === 'boolean' ? forceOpen : !state.isCanvasOpen;
+      const drawer = document.getElementById('canvas-drawer');
+      const isMobile = window.innerWidth < 1024;
+
+      if (state.isCanvasOpen) {
+        if (!state.canvasCode) {
+          openArtifactInCanvas(DEFAULT_ARTIFACT_HTML, 'Atlas Artifacts Sandbox');
+          return;
+        }
+        drawer.classList.remove('w-0', 'opacity-0', 'pointer-events-none');
+        drawer.classList.add(isMobile ? 'w-full' : 'w-[46%]', 'opacity-100');
+      } else {
+        drawer.classList.add('w-0', 'opacity-0', 'pointer-events-none');
+        drawer.classList.remove('w-full', 'w-[46%]', 'opacity-100');
+      }
+    }
+
+    function openArtifactInCanvas(code, title = 'Interactive Artifact') {
+      state.canvasCode = code;
+      state.canvasTitle = title;
+      document.getElementById('canvas-title').textContent = title;
+      document.getElementById('canvas-iframe').srcdoc = code;
+      document.querySelector('#canvas-code-view code').textContent = code;
+      switchCanvasTab('preview');
+      if (!state.isCanvasOpen) toggleCanvas(true);
+    }
+
+    function switchCanvasTab(tab) {
+      const iframe = document.getElementById('canvas-iframe');
+      const codeView = document.getElementById('canvas-code-view');
+      const previewTab = document.getElementById('canvas-tab-preview');
+      const codeTab = document.getElementById('canvas-tab-code');
+
+      if (tab === 'preview') {
+        iframe.classList.remove('hidden');
+        codeView.classList.add('hidden');
+        previewTab.classList.add('bg-white', 'dark:bg-arctic-elevated', 'shadow-2xs', 'text-slate-900', 'dark:text-white');
+        codeTab.classList.remove('bg-white', 'dark:bg-arctic-elevated', 'shadow-2xs', 'text-slate-900', 'dark:text-white');
+      } else {
+        iframe.classList.add('hidden');
+        codeView.classList.remove('hidden');
+        codeTab.classList.add('bg-white', 'dark:bg-arctic-elevated', 'shadow-2xs', 'text-slate-900', 'dark:text-white');
+        previewTab.classList.remove('bg-white', 'dark:bg-arctic-elevated', 'shadow-2xs', 'text-slate-900', 'dark:text-white');
+      }
+    }
+
+    function copyCanvasCode() {
+      if (!state.canvasCode) return;
+      copyTextFallback(state.canvasCode);
+      showToast('Artifact code copied');
+    }
+
+    function downloadCanvasHtml() {
+      if (!state.canvasCode) return;
+      const blob = new Blob([state.canvasCode], { type: 'text/html' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'atlas-artifact.html';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Downloaded atlas-artifact.html');
+    }
+
+    // -----------------------------------------------------------------------
+    // 9. EXPORT, SETTINGS, AUTH & KEYBOARD SHORTCUTS
+    // -----------------------------------------------------------------------
+    function exportCurrentChat() {
+      const thread = getActiveThread();
+      if (!thread || thread.messages.length === 0) {
+        showToast('Nothing to export yet', 'error');
         return;
       }
-      if (app.hidden || !dashboardOverlay.hidden) return;
-      if (mod && e.key.toLowerCase() === 'k') { e.preventDefault(); newSession(); }
-      else if (mod && e.key.toLowerCase() === 'b') { e.preventDefault(); toggleSidebar(); }
-      else if (e.key === '/' && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) { e.preventDefault(); promptInput.focus(); }
-    });
+      const md = `# ${thread.title}\n\n` + thread.messages.map(m =>
+        `### ${m.role === 'user' ? 'User' : 'Atlas AI'}\n${m.content}\n`
+      ).join('\n---\n\n');
 
-    window.addEventListener('resize', () => { if (!isMobile()) scrim.classList.remove('show'); });
+      const blob = new Blob([md], { type: 'text/markdown' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${thread.title.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'atlas-chat'}.md`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Conversation exported as Markdown');
+    }
 
-    /* ---------- Boot ---------- */
-    setMode('decision');
-    setGreeting();
-    updateSend();
-    renderHistory();
-    initGoogle();
-    const saved = store.get('atlas_user', null);
-    if (saved && saved.name) loginAs(saved.name, saved.email, saved.role, saved.picture, false);
-  })();
+    function copyMessageText(idx) {
+      const thread = getActiveThread();
+      if (!thread || !thread.messages[idx]) return;
+      copyTextFallback(thread.messages[idx].content);
+      showToast('Response copied to clipboard');
+    }
+
+    function copyTextFallback(text) {
+      const el = document.createElement('textarea');
+      el.value = text;
+      el.style.position = 'fixed';
+      el.style.opacity = '0';
+      document.body.appendChild(el);
+      el.select();
+      try { document.execCommand('copy'); } catch (_) {}
+      document.body.removeChild(el);
+    }
+
+    function openSettingsModal() {
+      document.getElementById('settings-modal').classList.remove('hidden');
+      document.getElementById('settings-modal').classList.add('flex');
+    }
+
+    function closeSettingsModal() {
+      document.getElementById('settings-modal').classList.add('hidden');
+      document.getElementById('settings-modal').classList.remove('flex');
+    }
+
+    function clearAllThreads() {
+      state.threads = [];
+      state.activeThreadId = null;
+      saveThreads();
+      renderThreadList();
+      renderActiveConversation();
+      closeSettingsModal();
+      showToast('All local threads cleared');
+    }
+
+    function openAuthModal() {
+      closeSettingsModal();
+      document.getElementById('auth-modal').classList.remove('hidden');
+      document.getElementById('auth-modal').classList.add('flex');
+    }
+
+    function closeAuthModal() {
+      document.getElementById('auth-modal').classList.add('hidden');
+      document.getElementById('auth-modal').classList.remove('flex');
+    }
+
+    function triggerGoogleOAuth() {
+      showToast('Google sign-in is not connected to this workspace.', 'error');
+    }
+
+    function saveLocalProfile(email) {
+      state.userEmail = email;
+      localStorage.setItem(STORAGE_KEYS.USER, email);
+      updateUserUI();
+      closeAuthModal();
+      showToast('Local profile saved');
+    }
+
+    function signInWithEmail() {
+      const email = document.getElementById('auth-email-input').value.trim();
+      if (!email || !email.includes('@')) {
+        showToast('Enter a valid email address', 'error');
+        return;
+      }
+      saveLocalProfile(email);
+    }
+
+    function updateUserUI() {
+      document.getElementById('user-display-email').textContent = state.userEmail;
+      document.getElementById('user-avatar').textContent = state.userEmail.charAt(0).toUpperCase();
+      document.getElementById('user-plan-label').textContent = 'Local workspace';
+    }
+
+    function setupKeyboardShortcuts() {
+      document.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+          e.preventDefault();
+          startNewChat();
+        }
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'b') {
+          e.preventDefault();
+          toggleSidebar();
+        }
+        if (e.key === '/' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) {
+          e.preventDefault();
+          document.getElementById('prompt-input').focus();
+        }
+        if (e.key === 'Escape') {
+          closeSettingsModal();
+          closeAuthModal();
+        }
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
   </script>
 </body>
 </html>

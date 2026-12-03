@@ -233,7 +233,7 @@ def build_groq_messages(history, system_instruction: str) -> list[dict]:
 
 def stream_groq_sse(history, system_instruction: str):
   if not GROQ_API_KEY:
-    yield f"data: {json.dumps({'text': '⚠️ GROQ_API_KEY is not configured.'})}\n\n"
+    yield f"data: {json.dumps({'error': 'GROQ_API_KEY is not configured.'})}\n\n"
     return
 
   with httpx.Client(timeout=60.0) as http_client:
@@ -341,7 +341,8 @@ def chat(req: ChatRequest):
               "You are Atlas Pro, an expert Research Analyst. Perform thorough"
               " analysis of the provided information, cite data points from"
               " supplied sources accurately, and output structured tables"
-              " and synthesis."
+              " and synthesis. If no sources are provided or readable, say so"
+              " instead of inventing facts or citations."
           ),
           "writer": (
               "You are Atlas Pro, a professional technical and creative writer."
@@ -384,7 +385,7 @@ def chat(req: ChatRequest):
           yield f"data: {json.dumps({'text': chunk.text})}\n\n"
 
     except Exception as e:
-      yield f"data: {json.dumps({'text': f'⚠️ Error: {str(e)}'})}\n\n"
+      yield f"data: {json.dumps({'error': str(e)})}\n\n"
 
   return StreamingResponse(generate(), media_type="text/event-stream")
 
