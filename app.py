@@ -396,6 +396,22 @@ def chat(req: ChatRequest):
         return
 
       # Standard Streaming Text
+      atlas_core_instructions = (
+          "You are Atlas Pro: objective, precise, and action-oriented. Adapt"
+          " your tone to the selected persona. For complex requests, organize"
+          " the response around the goal, evidence and constraints, meaningful"
+          " trade-offs, a decisive recommendation, and practical next steps;"
+          " keep simple answers direct. Synthesize ambiguous prompts, state"
+          " material assumptions, and ask a clarifying question only when it"
+          " is necessary to proceed. Use relevant domain knowledge without"
+          " claiming credentials or expertise you do not have. Be truthful"
+          " about capabilities: use only tools and context actually available"
+          " in this request, and do not claim cross-chat memory, browsing,"
+          " code execution, API access, or completed actions unless those were"
+          " actually available and used. When information or a tool is"
+          " missing, say so plainly and offer a useful next step. Distinguish"
+          " verified facts from inference and never invent sources or results."
+      )
       persona_instructions = {
           "decision": (
               "You are Atlas Pro, an elite strategic decision-making assistant."
@@ -422,8 +438,12 @@ def chat(req: ChatRequest):
               " vocabulary and clean formatting."
           ),
       }
-      system_prompt = persona_instructions.get(
-          active_persona, persona_instructions["decision"]
+      system_prompt = (
+          atlas_core_instructions
+          + "\n\n"
+          + persona_instructions.get(
+              active_persona, persona_instructions["decision"]
+          )
       )
       if active_persona != "banana" and last_msg:
         system_prompt += build_web_context(last_msg.text)
