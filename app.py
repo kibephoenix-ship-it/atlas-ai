@@ -41,6 +41,7 @@ GOOGLE_CLIENT_ID = os.getenv("GOOGLE_CLIENT_ID", "").strip()
 
 HTML_PATH = Path(__file__).parent / "index.html"
 ADS_TXT_PATH = Path(__file__).parent / "ads.txt"
+FAVICON_SVG_PATH = Path(__file__).parent / "favicon.svg"
 URL_PATTERN = re.compile(r"https?://[^\s<>\"']+", re.IGNORECASE)
 MAX_URLS = 3
 MAX_PAGE_BYTES = 1_000_000
@@ -553,6 +554,11 @@ def get_ads_txt():
 @app.get("/favicon.ico", response_class=FileResponse)
 def get_favicon():
   return FileResponse(Path(__file__).parent / "image.png")
+
+
+@app.get("/favicon.svg", response_class=FileResponse)
+def get_favicon_svg():
+  return FileResponse(FAVICON_SVG_PATH, media_type="image/svg+xml")
 
 
 class MessageItem(BaseModel):

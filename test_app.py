@@ -13,6 +13,12 @@ class AtlasImprovementTests(unittest.TestCase):
   def setUp(self):
     self.client = TestClient(atlas.app)
 
+  def test_branded_svg_favicon_is_served(self):
+    response = self.client.get("/favicon.svg")
+    self.assertEqual(response.status_code, 200)
+    self.assertTrue(response.headers["content-type"].startswith("image/svg+xml"))
+    self.assertIn(b"#38DDF7", response.content)
+
   def test_calculator_handles_arithmetic_and_rejects_code(self):
     self.assertIn("**170**", atlas.run_calculator("calc: (24 * 7) + 2"))
     rejected = atlas.run_calculator("calculate: __import__('os').getcwd()")
