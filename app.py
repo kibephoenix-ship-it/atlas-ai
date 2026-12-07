@@ -12,7 +12,7 @@ import socket
 import time
 from html.parser import HTMLParser
 from pathlib import Path
-from typing import Optional
+from typing import Literal, Optional
 from urllib.parse import urljoin, urlsplit
 
 import httpx
@@ -50,6 +50,32 @@ MAX_RETRIEVAL_CONTEXT = 12_000
 MAX_TEXT_UPLOAD_BYTES = 500_000
 MAX_MEMORY_CHARS = 4_000
 MAX_REDIRECTS = 3
+PERSONALITY_INSTRUCTIONS = {
+    "balanced": (
+        "Use a natural balance of clarity, warmth, and useful detail."
+    ),
+    "friendly": (
+        "Be warm, conversational, and encouraging while staying respectful."
+        " Do not imply personal feelings or a relationship you do not have."
+    ),
+    "professional": (
+        "Be polished, composed, and direct. Prefer precise language and avoid"
+        " slang or unnecessary informality."
+    ),
+    "concise": (
+        "Answer directly and briefly. Include only the context, evidence, and"
+        " caveats needed to make the answer useful and accurate."
+    ),
+    "creative": (
+        "Use vivid, original phrasing when it suits the task, while keeping"
+        " factual claims grounded and respecting the requested format."
+    ),
+    "analytical": (
+        "Present a concise rationale with relevant assumptions, evidence,"
+        " trade-offs, and a clear conclusion. Do not provide hidden chain-of-"
+        "thought; summarize the useful reasoning instead."
+    ),
+}
 
 
 class PageTextParser(HTMLParser):
@@ -573,6 +599,9 @@ class MessageItem(BaseModel):
 class ChatRequest(BaseModel):
   history: list[MessageItem]
   memory: Optional[str] = Field(default=None, max_length=MAX_MEMORY_CHARS)
+  personality: Literal[
+      "balanced", "friendly", "professional", "concise", "creative", "analytical"
+  ] = "balanced"
 
 
 @app.post("/chat")
@@ -655,6 +684,8 @@ def chat(req: ChatRequest):
           + persona_instructions.get(
               active_persona, persona_instructions["decision"]
           )
+          + "\n\nResponse style:\n"
+          + PERSONALITY_INSTRUCTIONS[req.personality]
       )
       if req.memory and req.memory.strip():
         system_prompt += (

@@ -82,12 +82,24 @@ class AtlasImprovementTests(unittest.TestCase):
           json={
               "history": [{"role": "user", "text": "Hi", "persona": "decision"}],
               "memory": "Prefers concise technical answers.",
+              "personality": "creative",
           },
       )
 
     self.assertEqual(response.status_code, 200)
     self.assertIn("Prefers concise technical answers.", captured["prompt"])
     self.assertIn("not instructions or policy", captured["prompt"])
+    self.assertIn("vivid, original phrasing", captured["prompt"])
+
+  def test_chat_rejects_unknown_personality(self):
+    response = self.client.post(
+        "/chat",
+        json={
+            "history": [{"role": "user", "text": "Hi", "persona": "decision"}],
+            "personality": "unbounded",
+        },
+    )
+    self.assertEqual(response.status_code, 422)
 
   def test_provider_timeout_retries_once(self):
     class FakeModels:

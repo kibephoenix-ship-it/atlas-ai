@@ -626,6 +626,19 @@
               <i data-lucide="chevron-down" class="w-3 h-3 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
             </div>
 
+            <div class="relative">
+              <label class="sr-only" for="personality-select">Response style</label>
+              <select id="personality-select" aria-label="Response style" title="Response style" onchange="setPersonality(this.value)" class="appearance-none bg-slate-100/80 dark:bg-arctic-elevated/80 hover:bg-slate-200/70 dark:hover:bg-slate-800 border border-polar-border dark:border-arctic-border rounded-full pl-3 pr-7 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 focus:outline-none cursor-pointer transition-colors">
+                <option value="balanced">Balanced</option>
+                <option value="friendly">Friendly</option>
+                <option value="professional">Professional</option>
+                <option value="concise">Concise</option>
+                <option value="creative">Creative</option>
+                <option value="analytical">Analytical</option>
+              </select>
+              <i data-lucide="chevron-down" class="w-3 h-3 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            </div>
+
             <!-- Web Search Toggle Pill -->
             <span id="web-search-btn" title="Paste a URL in your prompt and Atlas will read it" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border border-teal-400/40 text-teal-700 dark:text-teal-300">
               <i data-lucide="globe" class="w-3.5 h-3.5"></i>
@@ -792,8 +805,10 @@
       USER_PROVIDER: 'atlas_aurora_user_provider_v1',
       MEMORY_ENABLED: 'atlas_aurora_memory_enabled_v1',
       MEMORY_TEXT: 'atlas_aurora_memory_text_v1',
+      PERSONALITY: 'atlas_aurora_personality_v1',
       MODEL: 'atlas_aurora_model_v1'
     };
+    const PERSONALITY_OPTIONS = ['balanced', 'friendly', 'professional', 'concise', 'creative', 'analytical'];
     const MAX_ATTACHMENT_BYTES = 8 * 1024 * 1024;
     const MAX_TOTAL_ATTACHMENT_BYTES = 12 * 1024 * 1024;
     const MAX_ATTACHMENT_COUNT = 5;
@@ -815,6 +830,7 @@
       userProvider: 'local',
       memoryEnabled: false,
       memoryText: '',
+      personality: 'balanced',
       auroraIntensity: 'vivid',
       recognition: null,
       isDictating: false
@@ -865,6 +881,11 @@
 
     function loadPersistedState() {
       try {
+        const savedPersonality = localStorage.getItem(STORAGE_KEYS.PERSONALITY);
+        if (PERSONALITY_OPTIONS.includes(savedPersonality)) {
+          state.personality = savedPersonality;
+        }
+        document.getElementById('personality-select').value = state.personality;
         state.memoryEnabled = localStorage.getItem(STORAGE_KEYS.MEMORY_ENABLED) === 'true';
         state.memoryText = localStorage.getItem(STORAGE_KEYS.MEMORY_TEXT) || '';
         document.getElementById('memory-enabled').checked = state.memoryEnabled;
@@ -1018,6 +1039,24 @@
         btn.classList.toggle('shadow-2xs', isMatch);
       });
 
+    }
+
+    function setPersonality(personality) {
+      if (!PERSONALITY_OPTIONS.includes(personality)) {
+        showToast('Choose a supported response style.', 'error');
+        return;
+      }
+      state.personality = personality;
+      document.getElementById('personality-select').value = personality;
+      try {
+        localStorage.setItem(STORAGE_KEYS.PERSONALITY, personality);
+      } catch (error) {
+        console.error('Could not save response style:', error);
+        showToast('Response style changed for this session but could not be saved.', 'error');
+        return;
+      }
+      const label = personality[0].toUpperCase() + personality.slice(1);
+      showToast(`${label} response style selected.`);
     }
 
     function changeModel(modelName) {
@@ -1573,6 +1612,7 @@
           message: promptText,
           mode,
           model: state.model,
+          personality: state.personality,
           memory: state.memoryEnabled ? state.memoryText : '',
           attachments,
           history: thread.messages.slice(0, -1),
@@ -1702,7 +1742,10 @@
         history.push(currentMessage);
       }
 
-      const requestBody = { history };
+      const requestBody = {
+        history,
+        personality: payload.personality || 'balanced'
+      };
       if (payload.memory) requestBody.memory = payload.memory;
       const res = await fetch('/chat', {
         method: 'POST',
