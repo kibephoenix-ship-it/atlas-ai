@@ -10,7 +10,7 @@ import httpx
 from pathlib import Path
 from typing import Optional
 from dotenv import load_dotenv
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.responses import (
     FileResponse,
     HTMLResponse,
@@ -18,6 +18,8 @@ from fastapi.responses import (
     StreamingResponse,
 )
 from google import genai
+from google.auth.transport import requests as google_auth_requests
+from google.oauth2 import id_token as google_id_token
 from google.genai import types
 from pydantic import BaseModel
 
@@ -26,6 +28,8 @@ load_dotenv()
 app = FastAPI()
 client: Optional[genai.Client] = None
 GROQ_API_KEY = os.getenv("GROQ_API_KEY")
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY")
+GOOGLE_CLIENT_ID = os.getenv("GOOGLE_CLIENT_ID", "").strip()
 
 HTML_PATH = Path(__file__).parent / "index.html"
 ADS_TXT_PATH = Path(__file__).parent / "ads.txt"
@@ -213,7 +217,9 @@ def build_web_context(text: str) -> str:
 def get_gemini_client() -> genai.Client:
   global client
   if client is None:
-    client = genai.Client()
+    if not GEMINI_API_KEY:
+      raise RuntimeError("Set GEMINI_API_KEY or GOOGLE_API_KEY to use Gemini.")
+    client = genai.Client(api_key=GEMINI_API_KEY)
   return client
 
 
@@ -262,6 +268,42 @@ def stream_groq_sse(history, system_instruction: str):
           yield f"data: {json.dumps({'text': delta})}\n\n"
 
 
+def stream_gemini_sse(history, system_instruction: str):
+  contents = []
+  for msg in history or []:
+    text = getattr(msg, "text", "") or ""
+    if not text:
+      continue
+    role = (
+        "model"
+        if getattr(msg, "role", "user") in ("assistant", "model")
+        else "user"
+    )
+    contents.append(
+        types.Content(role=role, parts=[types.Part.from_text(text=text)])
+    )
+  if not contents:
+    yield f"data: {json.dumps({'error': 'Enter a message to continue.'})}\n\n"
+    return
+
+  if getattr(history[-1], "persona", "") == "research":
+    config = types.GenerateContentConfig(
+        system_instruction=system_instruction,
+        tools=[{"google_search": {}}],
+    )
+  else:
+    config = types.GenerateContentConfig(system_instruction=system_instruction)
+
+  response = get_gemini_client().models.generate_content_stream(
+      model="gemini-3.5-flash-lite",
+      contents=contents,
+      config=config,
+  )
+  for chunk in response:
+    if chunk.text:
+      yield f"data: {json.dumps({'text': chunk.text})}\n\n"
+
+
 @app.get("/", response_class=HTMLResponse)
 def home():
   if HTML_PATH.exists():
@@ -271,7 +313,37 @@ def home():
 
 @app.get("/config")
 def get_config():
-  return JSONResponse({"google_client_id": os.getenv("GOOGLE_CLIENT_ID", "")})
+  return JSONResponse({"google_client_id": GOOGLE_CLIENT_ID})
+
+
+class GoogleAuthRequest(BaseModel):
+  credential: str
+
+
+@app.post("/auth/google")
+def verify_google_sign_in(req: GoogleAuthRequest):
+  if not GOOGLE_CLIENT_ID:
+    raise HTTPException(
+        status_code=503, detail="Google sign-in is not configured."
+    )
+  try:
+    claims = google_id_token.verify_oauth2_token(
+        req.credential, google_auth_requests.Request(), GOOGLE_CLIENT_ID
+    )
+  except ValueError as exc:
+    raise HTTPException(
+        status_code=401, detail="Google credential is invalid or expired."
+    ) from exc
+
+  email = claims.get("email")
+  if not email or claims.get("email_verified") is not True:
+    raise HTTPException(
+        status_code=401, detail="Google account email is not verified."
+    )
+  return JSONResponse({
+      "email": email,
+      "name": claims.get("name", ""),
+  })
 
 
 @app.get("/ads.txt", response_class=FileResponse)
@@ -358,7 +430,10 @@ def chat(req: ChatRequest):
 
       # Use Gemini for uploaded files, which the Groq text model cannot process.
       if not any(msg.file_data and msg.mime_type for msg in req.history):
-        yield from stream_groq_sse(req.history, system_prompt)
+        if GEMINI_API_KEY:
+          yield from stream_gemini_sse(req.history, system_prompt)
+        else:
+          yield from stream_groq_sse(req.history, system_prompt)
         return
 
       contents = []

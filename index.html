@@ -13,6 +13,7 @@
   <!-- Marked.js for Markdown Rendering -->
   <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js"></script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
 
@@ -378,7 +379,7 @@
       <div class="relative">
         <label class="sr-only" for="sidebar-model-select">Select Model</label>
         <select id="sidebar-model-select" onchange="changeModel(this.value)" class="w-full appearance-none bg-white/85 dark:bg-arctic-elevated/85 border border-polar-border dark:border-arctic-border hover:border-teal-400/40 rounded-xl pl-3 pr-8 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-teal-400 cursor-pointer transition-colors">
-          <option value="Atlas Text">Atlas Text (Groq)</option>
+          <option value="Atlas Text">Atlas Text</option>
           <option value="Imagen 3.0">Imagen 3.0</option>
         </select>
         <i data-lucide="chevrons-up-down" class="w-3.5 h-3.5 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
@@ -432,7 +433,7 @@
         <!-- Active Model Header Dropdown -->
         <div class="relative hidden sm:block">
           <select id="header-model-select" onchange="changeModel(this.value)" class="appearance-none bg-white/60 dark:bg-arctic-surface/60 frosted-glass hover:bg-white dark:hover:bg-arctic-elevated border border-polar-border dark:border-arctic-border rounded-full pl-3 pr-7 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 focus:outline-none focus:border-teal-400 cursor-pointer transition-colors">
-            <option value="Atlas Text">Atlas Text (Groq)</option>
+            <option value="Atlas Text">Atlas Text</option>
             <option value="Imagen 3.0">Imagen 3.0</option>
           </select>
           <i data-lucide="chevron-down" class="w-3 h-3 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
@@ -674,7 +675,7 @@
         <div>
           <label for="settings-model-select" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Active Model</label>
           <select id="settings-model-select" onchange="changeModel(this.value)" class="w-full bg-slate-100 dark:bg-arctic-elevated border border-polar-border dark:border-arctic-border rounded-xl px-3 py-2 text-xs font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:border-teal-400">
-            <option value="Atlas Text">Atlas Text (Groq)</option>
+            <option value="Atlas Text">Atlas Text</option>
             <option value="Imagen 3.0">Imagen 3.0 (Studio Image Generation)</option>
           </select>
         </div>
@@ -739,18 +740,11 @@
         </svg>
       </div>
       <h2 class="text-xl font-semibold tracking-tight">Workspace profile</h2>
-      <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5 mb-6">Profiles and conversations are saved in this browser only. Cloud sync and Google sign-in are not connected.</p>
+      <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5 mb-6">Google verifies your account. Conversations remain saved in this browser only.</p>
 
       <div class="flex flex-col gap-2.5">
-        <button onclick="triggerGoogleOAuth()" class="w-full flex items-center justify-center gap-2.5 py-2.5 px-4 rounded-xl bg-white dark:bg-arctic-elevated border border-polar-border dark:border-arctic-border hover:border-teal-400/50 text-xs font-medium transition-colors">
-          <svg class="w-4 h-4" viewBox="0 0 24 24">
-            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
-            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/>
-            <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/>
-            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/>
-          </svg>
-          <span>Google sign-in unavailable</span>
-        </button>
+        <div id="google-signin-slot" class="w-full flex justify-center" hidden></div>
+        <button id="google-unavailable-btn" type="button" disabled hidden class="w-full py-2.5 px-4 rounded-xl border border-polar-border dark:border-arctic-border text-xs text-slate-500 disabled:opacity-70">Google sign-in is not configured</button>
 
         <div class="flex gap-2">
           <input id="auth-email-input" type="email" placeholder="Local profile email" class="flex-1 px-3 py-2 rounded-xl bg-slate-100 dark:bg-arctic-bg border border-polar-border dark:border-arctic-border text-xs focus:outline-none focus:border-teal-400" />
@@ -782,6 +776,8 @@
       THEME: 'atlas_aurora_theme_v1',
       AURORA: 'atlas_aurora_intensity_v1',
       USER: 'atlas_aurora_user_v1',
+      USER_NAME: 'atlas_aurora_user_name_v1',
+      USER_PROVIDER: 'atlas_aurora_user_provider_v1',
       MODEL: 'atlas_aurora_model_v1'
     };
     const MAX_ATTACHMENT_BYTES = 8 * 1024 * 1024;
@@ -801,6 +797,8 @@
       canvasTitle: 'Interactive Artifact',
       isGenerating: false,
       userEmail: 'guest@atlas.local',
+      userName: '',
+      userProvider: 'local',
       auroraIntensity: 'vivid',
       recognition: null,
       isDictating: false
@@ -845,6 +843,7 @@
       setupGlobalDragAndDrop();
       setupKeyboardShortcuts();
       initSpeechRecognition();
+      initializeGoogleSignIn();
       lucide.createIcons();
     });
 
@@ -859,6 +858,8 @@
         const savedUser = localStorage.getItem(STORAGE_KEYS.USER);
         if (savedUser) {
           state.userEmail = savedUser;
+          state.userName = localStorage.getItem(STORAGE_KEYS.USER_NAME) || '';
+          state.userProvider = localStorage.getItem(STORAGE_KEYS.USER_PROVIDER) || 'local';
           updateUserUI();
         }
         const savedModel = localStorage.getItem(STORAGE_KEYS.MODEL);
@@ -1878,16 +1879,79 @@
       document.getElementById('auth-modal').classList.remove('flex');
     }
 
-    function triggerGoogleOAuth() {
-      showToast('Google sign-in is not connected to this workspace.', 'error');
+    async function initializeGoogleSignIn() {
+      const slot = document.getElementById('google-signin-slot');
+      const fallback = document.getElementById('google-unavailable-btn');
+      const showUnavailable = (message) => {
+        fallback.textContent = message;
+        fallback.hidden = false;
+      };
+
+      try {
+        const configResponse = await fetch('/config');
+        if (!configResponse.ok) {
+          throw new Error('Could not load sign-in configuration.');
+        }
+        const config = await configResponse.json();
+        if (!config.google_client_id) {
+          showUnavailable('Google sign-in is not configured');
+          return;
+        }
+
+        for (let attempt = 0; attempt < 30 && !window.google?.accounts?.id; attempt++) {
+          await new Promise(resolve => setTimeout(resolve, 100));
+        }
+        if (!window.google?.accounts?.id) {
+          throw new Error('Google Sign-In could not load. Check your connection and try again.');
+        }
+
+        window.google.accounts.id.initialize({
+          client_id: config.google_client_id,
+          callback: async ({ credential }) => {
+            if (!credential) {
+              showToast('Google did not return a sign-in credential.', 'error');
+              return;
+            }
+            try {
+              const response = await fetch('/auth/google', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ credential })
+              });
+              const result = await response.json();
+              if (!response.ok) {
+                throw new Error(result.detail || 'Google sign-in could not be verified.');
+              }
+              saveLocalProfile(result.email, result.name || '', 'google');
+            } catch (error) {
+              showToast(error.message || 'Google sign-in failed.', 'error');
+            }
+          }
+        });
+        window.google.accounts.id.renderButton(slot, {
+          theme: document.documentElement.classList.contains('dark') ? 'filled_black' : 'outline',
+          size: 'large',
+          shape: 'pill',
+          text: 'signin_with',
+          width: 320
+        });
+        slot.hidden = false;
+      } catch (error) {
+        console.error('Google sign-in setup failed:', error);
+        showUnavailable(error.message || 'Google sign-in could not be loaded');
+      }
     }
 
-    function saveLocalProfile(email) {
+    function saveLocalProfile(email, name = '', provider = 'local') {
       state.userEmail = email;
+      state.userName = name;
+      state.userProvider = provider;
       localStorage.setItem(STORAGE_KEYS.USER, email);
+      localStorage.setItem(STORAGE_KEYS.USER_NAME, name);
+      localStorage.setItem(STORAGE_KEYS.USER_PROVIDER, provider);
       updateUserUI();
       closeAuthModal();
-      showToast('Local profile saved');
+      showToast(provider === 'google' ? 'Google account verified; profile saved locally.' : 'Local profile saved');
     }
 
     function signInWithEmail() {
@@ -1901,7 +1965,7 @@
 
     function updateUserUI() {
       document.getElementById('user-display-email').textContent = state.userEmail;
-      document.getElementById('user-avatar').textContent = state.userEmail.charAt(0).toUpperCase();
+      document.getElementById('user-avatar').textContent = (state.userName || state.userEmail).charAt(0).toUpperCase();
       document.getElementById('user-plan-label').textContent = 'Local workspace';
     }
 
